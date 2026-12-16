@@ -21,10 +21,10 @@ outputs/
 # stray dev docs
 AGENTS.md
 overview.md
-CHANGELOG.md
 
-# dev helper scripts (release.sh etc.)
-scripts/
+# dev helper scripts (release.sh etc.), keep release-notes.cjs tracked for CI
+scripts/*
+!scripts/release-notes.cjs
 
 # headless test harness (not part of the plugin)
 .test/
