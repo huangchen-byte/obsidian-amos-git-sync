@@ -1,0 +1,20 @@
+{
+	"name": "amos-git-sync",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"typecheck": "tsc --noEmit",
+		"test": "node scripts/run-tests.mjs",
+		"build": "tsc --noEmit && node esbuild.config.mjs production"
+	},
+	"devDependencies": {
+		"esbuild": "^0.24.0",
+		"obsidian": "latest",
+		"tslib": "^2.6.3",
+		"typescript": "^5.5.4"
+	},
+	"dependencies": {
+		"ignore": "^7.0.6"
+	}
+}

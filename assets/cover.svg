@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Amos Git Sync (amos-git-sync) Cover">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0E17"/>
+      <stop offset="55%" stop-color="#111627"/>
+      <stop offset="100%" stop-color="#0D1220"/>
+    </linearGradient>
+
+    <radialGradient id="glowPurple" cx="24%" cy="22%" r="52%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#6D28D9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#6D28D9" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowCyan" cx="80%" cy="76%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#0284C7" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#E9E7FF"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1B2236" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#121726" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <linearGradient id="cardBackBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#171D30" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#101524" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#94A3B8" fill-opacity="0.14"/>
+    </pattern>
+
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#04060D" flood-opacity="0.65"/>
+    </filter>
+
+    <clipPath id="frameClip">
+      <rect x="0" y="0" width="1280" height="640" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <!-- Background -->
+    <rect width="1280" height="640" fill="url(#bgGrad)"/>
+    <rect width="1280" height="640" fill="url(#dotGrid)"/>
+    <rect width="1280" height="640" fill="url(#glowPurple)"/>
+    <rect width="1280" height="640" fill="url(#glowCyan)"/>
+
+    <!-- Subtle inner border -->
+    <rect x="1" y="1" width="1278" height="638" rx="23" fill="none" stroke="#94A3B8" stroke-opacity="0.16" stroke-width="2"/>
+
+    <!-- Left Column: Brand & Copy -->
+    <g transform="translate(82, 108)">
+      <!-- Top badge -->
+      <rect x="0" y="0" width="318" height="34" rx="17" fill="#1E1B3A" fill-opacity="0.9" stroke="#8B5CF6" stroke-opacity="0.45" stroke-width="1"/>
+      <circle cx="19" cy="17" r="4.5" fill="#A78BFA"/>
+      <text x="34" y="21.5" fill="#DDD6FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="0.8">OBSIDIAN PLUGIN · amos-git-sync</text>
+
+      <!-- Main Title -->
+      <text x="0" y="122" fill="url(#titleGrad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">Amos Git Sync</text>
+
+      <!-- Accent bar -->
+      <rect x="2" y="146" width="96" height="4" rx="2" fill="url(#accentLine)"/>
+
+      <!-- Subtitle -->
+      <text x="0" y="196" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="500">Multi-Platform Git Sync &amp; Visual Diff for Obsidian</text>
+
+      <!-- Capability highlights -->
+      <text x="0" y="238" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="400">Pure REST API · Hunk Partial Commit · 3-Way Merge · Desktop &amp; Mobile</text>
+
+      <!-- Platform pills -->
+      <g transform="translate(0, 294)">
+        <!-- Gitee -->
+        <rect x="0" y="0" width="104" height="38" rx="10" fill="#1A2033" stroke="#334155" stroke-width="1"/>
+        <circle cx="22" cy="19" r="5" fill="#EF4444"/>
+        <text x="37" y="24" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600">Gitee</text>
+
+        <!-- GitHub -->
+        <rect x="118" y="0" width="112" height="38" rx="10" fill="#1A2033" stroke="#334155" stroke-width="1"/>
+        <circle cx="140" cy="19" r="5" fill="#E2E8F0"/>
+        <text x="155" y="24" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600">GitHub</text>
+
+        <!-- GitLab -->
+        <rect x="244" y="0" width="108" height="38" rx="10" fill="#1A2033" stroke="#334155" stroke-width="1"/>
+        <circle cx="266" cy="19" r="5" fill="#F97316"/>
+        <text x="281" y="24" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600">GitLab</text>
+
+        <!-- Gitea -->
+        <rect x="366" y="0" width="104" height="38" rx="10" fill="#1A2033" stroke="#334155" stroke-width="1"/>
+        <circle cx="388" cy="19" r="5" fill="#22C55E"/>
+        <text x="403" y="24" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600">Gitea</text>
+      </g>
+
+      <!-- Bottom subtle meta -->
+      <g transform="translate(0, 382)">
+        <rect x="0" y="0" width="136" height="28" rx="6" fill="#13192B" stroke="#1E293B" stroke-width="1"/>
+        <text x="14" y="18.5" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Obsidian 1.11.4+</text>
+
+        <rect x="148" y="0" width="130" height="28" rx="6" fill="#13192B" stroke="#1E293B" stroke-width="1"/>
+        <text x="162" y="18.5" fill="#C4B5FD" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Keychain Secure</text>
+
+        <rect x="290" y="0" width="110" height="28" rx="6" fill="#13192B" stroke="#1E293B" stroke-width="1"/>
+        <text x="304" y="18.5" fill="#86EFAC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">MIT License</text>
+      </g>
+    </g>
+
+    <!-- Right Column: Stylized IDE Git Panel + Hunk Diff Cards -->
+    <g transform="translate(690, 84)">
+      <!-- Decorative sync arcs -->
+      <path d="M 48 48 C 110 -8, 250 -10, 330 34" fill="none" stroke="url(#accentLine)" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55"/>
+      <circle cx="48" cy="48" r="5" fill="#8B5CF6"/>
+      <circle cx="330" cy="34" r="5" fill="#38BDF8"/>
+
+      <!-- Back Card: Sidebar Git Panel -->
+      <g filter="url(#cardShadow)" transform="translate(0, 42)">
+        <rect x="0" y="0" width="320" height="340" rx="16" fill="url(#cardBackBg)" stroke="#334155" stroke-opacity="0.7" stroke-width="1.2"/>
+
+        <!-- Window header -->
+        <rect x="0" y="0" width="320" height="42" rx="16" fill="#1E263D" fill-opacity="0.65"/>
+        <rect x="0" y="26" width="320" height="16" fill="#1E263D" fill-opacity="0.65"/>
+        <circle cx="22" cy="21" r="5" fill="#F87171" fill-opacity="0.8"/>
+        <circle cx="39" cy="21" r="5" fill="#FBBF24" fill-opacity="0.8"/>
+        <circle cx="56" cy="21" r="5" fill="#4ADE80" fill-opacity="0.8"/>
+        <text x="80" y="25" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">GIT PANEL</text>
+        <rect x="244" y="12" width="58" height="18" rx="9" fill="#8B5CF6" fill-opacity="0.22" stroke="#8B5CF6" stroke-opacity="0.5" stroke-width="1"/>
+        <text x="257" y="24.5" fill="#DDD6FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600">TREE</text>
+
+        <!-- Section header -->
+        <text x="20" y="68" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.6">LOCAL CHANGES (3)</text>
+
+        <!-- Tree Row 1 (Modified) -->
+        <rect x="16" y="82" width="288" height="36" rx="8" fill="#232D47" fill-opacity="0.75"/>
+        <rect x="28" y="92" width="16" height="16" rx="4" fill="#8B5CF6"/>
+        <path d="M 32 100 L 35 103 L 40.5 96.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="54" y="104.5" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">notes/architecture.md</text>
+        <text x="282" y="104.5" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">M</text>
+
+        <!-- Tree Row 2 (Added) -->
+        <rect x="16" y="126" width="288" height="36" rx="8" fill="#182035" fill-opacity="0.6"/>
+        <rect x="28" y="136" width="16" height="16" rx="4" fill="#8B5CF6"/>
+        <path d="M 32 144 L 35 147 L 40.5 140.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="54" y="148.5" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">daily/2026-12-15.md</text>
+        <text x="282" y="148.5" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">A</text>
+
+        <!-- Tree Row 3 (Deleted) -->
+        <rect x="16" y="170" width="288" height="36" rx="8" fill="#182035" fill-opacity="0.45"/>
+        <rect x="28" y="180" width="16" height="16" rx="4" fill="none" stroke="#64748B" stroke-width="1.5"/>
+        <text x="54" y="192.5" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">drafts/old-notes.md</text>
+        <text x="282" y="192.5" fill="#F87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">D</text>
+
+        <!-- Commit Input Box -->
+        <rect x="16" y="226" width="288" height="52" rx="8" fill="#0F1422" stroke="#334155" stroke-width="1"/>
+        <text x="28" y="248" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">docs: update vault notes</text>
+        <text x="28" y="266" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Ctrl+Enter to commit</text>
+
+        <!-- Commit CTA Button -->
+        <rect x="16" y="290" width="184" height="34" rx="8" fill="url(#accentLine)"/>
+        <text x="58" y="311.5" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700">Commit (2)</text>
+
+        <!-- Pull Button -->
+        <rect x="210" y="290" width="94" height="34" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+        <text x="242" y="311.5" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Pull</text>
+      </g>
+
+      <!-- Front Card: Hunk Partial Commit Diff Preview -->
+      <g filter="url(#cardShadow)" transform="translate(176, 154)">
+        <rect x="0" y="0" width="332" height="314" rx="16" fill="url(#cardBg)" stroke="#6366F1" stroke-opacity="0.55" stroke-width="1.3"/>
+
+        <!-- Diff Header -->
+        <rect x="0" y="0" width="332" height="42" rx="16" fill="#202944" fill-opacity="0.8"/>
+        <rect x="0" y="26" width="332" height="16" fill="#202944" fill-opacity="0.8"/>
+        <text x="18" y="25.5" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">VISUAL DIFF</text>
+        <rect x="196" y="11" width="118" height="20" rx="10" fill="#0EA5E9" fill-opacity="0.2" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+        <text x="210" y="24.5" fill="#BAE6FD" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600">HUNK 2/3</text>
+
+        <!-- Context lines -->
+        <rect x="18" y="58" width="138" height="9" rx="4.5" fill="#475569" fill-opacity="0.55"/>
+        <rect x="18" y="76" width="194" height="9" rx="4.5" fill="#475569" fill-opacity="0.45"/>
+
+        <!-- Hunk 1: Selected Addition -->
+        <rect x="14" y="98" width="304" height="58" rx="9" fill="#14532D" fill-opacity="0.34" stroke="#22C55E" stroke-opacity="0.45" stroke-width="1"/>
+        <rect x="26" y="110" width="16" height="16" rx="4" fill="#22C55E"/>
+        <path d="M 30 118 L 33 121 L 38.5 114.5" fill="none" stroke="#052E16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="52" y="122" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">+</text>
+        <rect x="68" y="113" width="184" height="9" rx="4.5" fill="#4ADE80" fill-opacity="0.78"/>
+        <text x="52" y="142" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">+</text>
+        <rect x="68" y="133" width="136" height="9" rx="4.5" fill="#4ADE80" fill-opacity="0.62"/>
+
+        <!-- Hunk 2: Unchecked Deletion/Edit -->
+        <rect x="14" y="168" width="304" height="58" rx="9" fill="#7F1D1D" fill-opacity="0.28" stroke="#F87171" stroke-opacity="0.4" stroke-width="1"/>
+        <rect x="26" y="180" width="16" height="16" rx="4" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+        <text x="52" y="192" fill="#F87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">-</text>
+        <rect x="68" y="183" width="162" height="9" rx="4.5" fill="#F87171" fill-opacity="0.68"/>
+        <text x="52" y="212" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">+</text>
+        <rect x="68" y="203" width="196" height="9" rx="4.5" fill="#4ADE80" fill-opacity="0.5"/>
+
+        <!-- Hunk 3: Selected Addition -->
+        <rect x="14" y="238" width="304" height="36" rx="9" fill="#14532D" fill-opacity="0.34" stroke="#22C55E" stroke-opacity="0.45" stroke-width="1"/>
+        <rect x="26" y="248" width="16" height="16" rx="4" fill="#22C55E"/>
+        <path d="M 30 256 L 33 259 L 38.5 252.5" fill="none" stroke="#052E16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="52" y="260" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">+</text>
+        <rect x="68" y="251" width="150" height="9" rx="4.5" fill="#4ADE80" fill-opacity="0.78"/>
+
+        <!-- Footer status -->
+        <text x="18" y="298" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Partial stage active · Unchecked hunks stay local</text>
+      </g>
+    </g>
+  </g>
+</svg>

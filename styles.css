@@ -1,0 +1,2098 @@
+.amos-git-sync-gitignore-setting {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+.amos-git-sync-gitignore-setting .setting-item-info {
+	margin-bottom: 8px;
+}
+.amos-git-sync-gitignore-setting .setting-item-control {
+	width: 100%;
+}
+.amos-git-sync-gitignore-editor {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	font-family: var(--font-monospace);
+	font-size: 0.85em;
+}
+.amos-git-sync-gitignore-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 6px;
+}
+.amos-git-sync-gitignore-badge {
+	font-size: 0.78em;
+	color: var(--text-muted);
+}
+.amos-git-sync-gitignore-badge.is-saved {
+	color: var(--color-green, #3fae6a);
+}
+.amos-git-sync-gitignore-preset-btn {
+	font-size: 0.78em;
+	padding: 2px 8px;
+	height: 24px;
+}
+
+/* ===== Settings tab section headers & helpers ===== */
+.amos-git-sync-section-header {
+	padding: 18px 0 6px !important;
+	margin-top: 4px !important;
+	background: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	border-radius: 0 !important;
+}
+.amos-git-sync-section-header .setting-item-name {
+	font-size: var(--font-ui-medium);
+	font-weight: 600;
+	color: var(--text-normal);
+}
+.amos-git-sync-target-summary {
+	margin: 0 0 10px;
+	padding: 7px 10px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	font-size: 0.84em;
+	font-family: var(--font-monospace);
+	color: var(--text-normal);
+	word-break: break-all;
+}
+.amos-git-sync-target-summary.is-incomplete {
+	font-family: var(--font-interface);
+	color: var(--text-muted);
+}
+.amos-git-sync-quick-url-input {
+	min-width: 220px;
+}
+.amos-git-sync-setting-status {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 4px;
+}
+.amos-git-sync-token-status-pill:empty {
+	display: none;
+}
+.amos-git-sync-token-status-pill {
+	display: inline-block;
+	padding: 1px 7px;
+	border-radius: 999px;
+	font-size: 0.82em;
+	font-family: var(--font-monospace);
+	background: color-mix(in oklch, var(--interactive-accent) 14%, transparent);
+	color: var(--text-normal);
+}
+.amos-git-sync-token-status-pill.is-missing {
+	background: color-mix(in oklch, var(--color-orange, #e0a03c) 16%, transparent);
+	color: var(--color-orange, #e0a03c);
+}
+.amos-git-sync-test-status:empty {
+	display: none;
+}
+.amos-git-sync-test-status {
+	font-size: 0.85em;
+}
+.amos-git-sync-test-status.is-ok {
+	color: var(--color-green, #3fae6a);
+}
+.amos-git-sync-test-status.is-err {
+	color: var(--color-red, #e05561);
+}
+
+/* ===== Git panel (sidebar, IDEA New UI inspired) ===== */
+.amos-git-sync-panel {
+	--gs-modified: var(--color-blue, #4c8dff);
+	--gs-added: var(--color-green, #3fae6a);
+	--gs-untracked: var(--color-orange, #e0a03c);
+	--gs-deleted: var(--text-faint, #888);
+	--gs-conflict: var(--color-red, #e05561);
+	container-type: inline-size;
+	container-name: gs-panel;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	padding: 6px 8px 8px;
+	gap: 4px;
+	outline: none;
+}
+
+.amos-git-sync-panel-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	min-height: 22px;
+}
+.amos-git-sync-panel-title-wrap {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.amos-git-sync-panel-title {
+	font-weight: 600;
+	font-size: 0.88em;
+	white-space: nowrap;
+}
+.amos-git-sync-panel-status-wrap {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 0 0 auto;
+}
+.amos-git-sync-panel-status {
+	font-size: 0.74em;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+.amos-git-sync-panel-busy {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--interactive-accent);
+}
+.amos-git-sync-panel-busy.is-hidden {
+	display: none;
+}
+.amos-git-sync-panel-busy svg {
+	width: 13px;
+	height: 13px;
+}
+@keyframes gs-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+.amos-git-sync-panel-busy.is-spinning svg {
+	animation: gs-spin 0.9s linear infinite;
+}
+
+/* --- compact IDEA icon toolbar --- */
+.amos-git-sync-panel-iconbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-panel-iconbar-group {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.amos-git-sync-panel-tool-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: var(--clickable-icon-radius, 4px);
+	background: transparent;
+	color: var(--icon-color, var(--text-muted));
+	cursor: pointer;
+}
+.amos-git-sync-panel-tool-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--icon-color-hover, var(--text-normal));
+}
+.amos-git-sync-panel-tool-btn.is-active {
+	background: color-mix(in oklch, var(--interactive-accent) 16%, transparent);
+	color: var(--interactive-accent);
+}
+.amos-git-sync-panel-tool-btn svg {
+	width: 15px;
+	height: 15px;
+}
+.amos-git-sync-panel-icon-badge {
+	position: absolute;
+	top: -2px;
+	right: -2px;
+	min-width: 14px;
+	height: 14px;
+	padding: 0 3px;
+	border-radius: 999px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 9px;
+	line-height: 14px;
+	text-align: center;
+	font-weight: 700;
+	pointer-events: none;
+}
+.amos-git-sync-panel-icon-badge.is-hidden {
+	display: none;
+}
+.amos-git-sync-panel-filter-dot {
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--interactive-accent);
+	pointer-events: none;
+}
+.amos-git-sync-panel-filter-dot.is-hidden {
+	display: none;
+}
+
+/* --- collapsible search + quick filters --- */
+.amos-git-sync-panel-toolbar {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding: 4px 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-panel-toolbar.is-collapsed {
+	display: none;
+}
+.amos-git-sync-panel-search {
+	width: 100%;
+	height: 26px;
+	font-size: 0.8em;
+	padding: 2px 8px;
+}
+.amos-git-sync-panel-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.amos-git-sync-panel-chip {
+	height: 20px;
+	padding: 0 9px;
+	border: none;
+	border-radius: 999px;
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: 0.72em;
+	line-height: 20px;
+	box-shadow: none;
+	cursor: pointer;
+}
+.amos-git-sync-panel-chip:hover {
+	color: var(--text-normal);
+}
+.amos-git-sync-panel-chip.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+.amos-git-sync-panel-chip.is-hidden {
+	display: none;
+}
+
+/* --- conflict shortcut banner --- */
+.amos-git-sync-panel-conflict-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 8px;
+	border-radius: 6px;
+	border: 1px solid color-mix(in oklch, var(--gs-conflict) 45%, transparent);
+	background: color-mix(in oklch, var(--gs-conflict) 12%, transparent);
+	font-size: 0.78em;
+}
+.amos-git-sync-panel-conflict-bar.is-hidden {
+	display: none;
+}
+.amos-git-sync-panel-conflict-icon {
+	display: inline-flex;
+	color: var(--gs-conflict);
+	flex: 0 0 auto;
+}
+.amos-git-sync-panel-conflict-icon svg {
+	width: 14px;
+	height: 14px;
+}
+.amos-git-sync-panel-conflict-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: var(--text-normal);
+}
+.amos-git-sync-panel-conflict-btn {
+	height: 22px;
+	padding: 0 8px;
+	font-size: 0.9em;
+	background: var(--gs-conflict);
+	color: var(--text-on-accent);
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+/* --- scrollable tree --- */
+.amos-git-sync-panel-list {
+	flex: 1 1 auto;
+	min-height: 60px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding: 2px 0;
+}
+.amos-git-sync-panel-section {
+	display: flex;
+	flex-direction: column;
+}
+.amos-git-sync-panel-section + .amos-git-sync-panel-section {
+	margin-top: 6px;
+}
+.amos-git-sync-panel-section-header {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 2px;
+	border-radius: 4px;
+	cursor: pointer;
+	user-select: none;
+}
+.amos-git-sync-panel-section-header:hover {
+	background: var(--nav-item-background-hover, var(--background-modifier-hover));
+}
+.amos-git-sync-panel-section-title {
+	font-size: 0.8em;
+	font-weight: 600;
+	color: var(--text-normal);
+	white-space: nowrap;
+}
+.amos-git-sync-panel-section-count,
+.amos-git-sync-panel-folder-count {
+	font-size: 0.72em;
+	font-family: var(--font-monospace);
+	color: var(--text-faint);
+	flex: 0 0 auto;
+}
+.amos-git-sync-panel-spacer {
+	flex: 1 1 auto;
+}
+.amos-git-sync-panel-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	padding: 2px 4px 2px 0;
+	border-radius: 4px;
+	cursor: pointer;
+	user-select: none;
+}
+.amos-git-sync-panel-row:hover {
+	background: var(--nav-item-background-hover, var(--background-modifier-hover));
+}
+.amos-git-sync-panel-row.is-selected {
+	background: var(--nav-item-background-active, var(--background-modifier-hover));
+}
+.amos-git-sync-panel-row.is-conflict {
+	background: color-mix(in oklch, var(--gs-conflict) 10%, transparent);
+}
+.amos-git-sync-panel-row.is-conflict:hover {
+	background: color-mix(in oklch, var(--gs-conflict) 16%, transparent);
+}
+
+.amos-git-sync-panel-file-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 15px;
+	width: 15px;
+	height: 15px;
+	color: var(--text-muted);
+}
+.amos-git-sync-panel-file-icon svg {
+	width: 14px;
+	height: 14px;
+}
+.amos-git-sync-panel-label-wrap {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+}
+.amos-git-sync-panel-name,
+.amos-git-sync-panel-folder-name {
+	font-size: 0.82em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.amos-git-sync-panel-name {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+.amos-git-sync-panel-folder-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: var(--text-normal);
+}
+.amos-git-sync-panel-relpath {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 0.74em;
+	color: var(--text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.amos-git-sync-panel-partial-badge {
+	flex: 0 0 auto;
+	font-family: var(--font-monospace);
+	font-size: 0.68em;
+	font-weight: 600;
+	line-height: 1.3;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: color-mix(in oklch, var(--interactive-accent) 16%, transparent);
+	color: var(--text-accent);
+	border: 1px solid color-mix(in oklch, var(--interactive-accent) 35%, transparent);
+}
+.amos-git-sync-panel-partial-badge.is-hidden {
+	display: none;
+}
+.amos-git-sync-panel-letter {
+	flex: 0 0 auto;
+	font-family: var(--font-monospace);
+	font-size: 0.7em;
+	font-weight: 700;
+	padding: 0 2px;
+	opacity: 0.92;
+}
+
+/* Status colours (scoped IDEA semantics) */
+.amos-git-sync-panel .k-modified {
+	color: var(--gs-modified);
+}
+.amos-git-sync-panel .k-added {
+	color: var(--gs-added);
+}
+.amos-git-sync-panel .k-untracked {
+	color: var(--gs-untracked);
+}
+.amos-git-sync-panel .k-deleted {
+	color: var(--gs-deleted);
+}
+.amos-git-sync-panel .amos-git-sync-panel-name.k-deleted {
+	text-decoration: line-through;
+}
+.amos-git-sync-panel .k-conflict {
+	color: var(--gs-conflict);
+}
+
+/* --- tree affordances & inline hover actions --- */
+.amos-git-sync-panel-icon-btn {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--icon-color, var(--text-muted));
+	border-radius: var(--clickable-icon-radius, 4px);
+	box-shadow: none;
+	cursor: pointer;
+	line-height: 1;
+}
+.amos-git-sync-panel-icon-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--icon-color-hover, var(--text-normal));
+}
+.amos-git-sync-panel-icon-btn svg {
+	width: 13px;
+	height: 13px;
+	color: currentColor;
+}
+.amos-git-sync-panel-chevron {
+	width: 16px;
+	height: 16px;
+	color: var(--text-faint);
+}
+.amos-git-sync-panel-chevron svg {
+	width: 13px;
+	height: 13px;
+}
+.amos-git-sync-panel-chevron-spacer {
+	flex: 0 0 16px;
+	width: 16px;
+}
+.amos-git-sync-panel-cb {
+	display: inline-flex;
+	position: relative;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	border: 1px solid var(--background-modifier-border-hover);
+	border-radius: 3px;
+	background: transparent;
+	color: var(--text-on-accent);
+	cursor: pointer;
+}
+.amos-git-sync-panel-cb::before {
+	content: "";
+	position: absolute;
+	inset: -4px;
+}
+.amos-git-sync-panel-cb:hover {
+	border-color: var(--interactive-accent);
+}
+.amos-git-sync-panel-cb.is-checked,
+.amos-git-sync-panel-cb.is-mixed {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+.amos-git-sync-panel-cb svg {
+	width: 10px;
+	height: 10px;
+	stroke-width: 3;
+}
+.amos-git-sync-panel-cb-spacer {
+	flex: 0 0 14px;
+	width: 14px;
+}
+.amos-git-sync-panel-row-action,
+.amos-git-sync-panel-row-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+	flex: 0 0 auto;
+}
+.amos-git-sync-panel-section-header:hover .amos-git-sync-panel-row-action,
+.amos-git-sync-panel-row:hover .amos-git-sync-panel-row-actions,
+.amos-git-sync-panel-row:focus-within .amos-git-sync-panel-row-actions {
+	opacity: 1;
+}
+@media (hover: none) {
+	.amos-git-sync-panel-row-action,
+	.amos-git-sync-panel-row-actions {
+		opacity: 0.78;
+	}
+}
+
+.amos-git-sync-panel-empty {
+	color: var(--text-faint);
+	font-size: 0.8em;
+	padding: 18px 8px;
+	text-align: center;
+}
+
+/* --- draggable horizontal splitter --- */
+.amos-git-sync-panel-splitter {
+	flex: 0 0 6px;
+	height: 6px;
+	cursor: row-resize;
+	position: relative;
+	touch-action: none;
+}
+.amos-git-sync-panel-splitter::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 2px;
+	height: 1px;
+	background: var(--background-modifier-border);
+	transition: background 0.12s ease, height 0.12s ease;
+}
+.amos-git-sync-panel-splitter:hover::after,
+.amos-git-sync-panel-splitter.is-dragging::after {
+	height: 2px;
+	background: var(--interactive-accent);
+}
+
+/* --- pinned footer: microbar + message + responsive action bar --- */
+.amos-git-sync-panel-footer {
+	position: relative;
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 2px;
+}
+.amos-git-sync-panel-microbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	min-height: 22px;
+}
+.amos-git-sync-panel-summary {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	flex: 1 1 auto;
+	font-size: 0.74em;
+	color: var(--text-muted);
+	overflow: hidden;
+}
+.amos-git-sync-panel-summary-left {
+	white-space: nowrap;
+}
+.amos-git-sync-panel-summary-left.is-empty {
+	color: var(--text-faint);
+}
+.amos-git-sync-panel-summary-right {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-family: var(--font-monospace);
+}
+.amos-git-sync-panel-summary-item {
+	font-weight: 600;
+	white-space: nowrap;
+}
+.amos-git-sync-panel-micro-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex: 0 0 auto;
+}
+.amos-git-sync-panel-char-counter {
+	font-family: var(--font-monospace);
+	font-size: 0.72em;
+	color: var(--text-faint);
+	padding-left: 3px;
+}
+.amos-git-sync-panel-char-counter.is-over {
+	color: var(--color-orange, #e0a03c);
+	font-weight: 600;
+}
+
+.amos-git-sync-panel-message {
+	display: flex;
+	flex-direction: column;
+}
+.amos-git-sync-panel-textarea {
+	width: 100%;
+	height: 68px;
+	min-height: 64px;
+	max-height: 220px;
+	resize: none;
+	font-size: 0.84em;
+	line-height: 1.45;
+}
+
+.amos-git-sync-panel-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.amos-git-sync-panel-split-group {
+	display: flex;
+	align-items: stretch;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.amos-git-sync-panel-commit-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	flex: 1 1 auto;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.amos-git-sync-panel-split-chevron {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	padding: 0;
+	border-left: 1px solid color-mix(in oklch, var(--text-on-accent) 28%, transparent) !important;
+	border-top-left-radius: 0 !important;
+	border-bottom-left-radius: 0 !important;
+}
+.amos-git-sync-panel-split-chevron svg {
+	width: 13px;
+	height: 13px;
+}
+.amos-git-sync-panel-pull-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+.amos-git-sync-btn-spinner {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+}
+.amos-git-sync-btn-spinner svg {
+	width: 13px;
+	height: 13px;
+	animation: gs-spin 0.9s linear infinite;
+}
+.amos-git-sync-panel.is-busy .amos-git-sync-panel-cb,
+.amos-git-sync-panel.is-busy .amos-git-sync-panel-row-action,
+.amos-git-sync-panel.is-busy .amos-git-sync-panel-row-actions button[data-mutating="true"] {
+	opacity: 0.4;
+	pointer-events: none;
+	cursor: not-allowed;
+}
+.amos-git-sync-panel button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+.amos-git-sync-panel-gear-btn {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--button-radius, 5px);
+	background: transparent;
+	color: var(--icon-color, var(--text-muted));
+	cursor: pointer;
+}
+.amos-git-sync-panel-gear-btn:hover,
+.amos-git-sync-panel-gear-btn.is-active {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.amos-git-sync-panel-gear-btn svg {
+	width: 15px;
+	height: 15px;
+}
+
+/* 310px 窄侧边栏容器查询断点：隐藏平铺相对路径，双按钮折叠为 Split Button */
+@container gs-panel (max-width: 310px) {
+	.amos-git-sync-panel-relpath {
+		display: none;
+	}
+	.amos-git-sync-panel-pull-btn {
+		display: none;
+	}
+	.amos-git-sync-panel-commit-btn {
+		border-top-right-radius: 0 !important;
+		border-bottom-right-radius: 0 !important;
+	}
+	.amos-git-sync-panel-split-chevron {
+		display: inline-flex;
+	}
+}
+
+/* --- popovers (Gear options & Commit history) --- */
+.amos-git-sync-panel-popover {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% - 2px);
+	width: min(280px, 100%);
+	max-height: 280px;
+	overflow-y: auto;
+	z-index: 25;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	box-shadow: var(--shadow-s, 0 6px 20px rgba(0, 0, 0, 0.25));
+	padding: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	font-size: 0.8em;
+}
+.amos-git-sync-panel-popover.is-history {
+	left: 0;
+	right: 0;
+	width: 100%;
+	bottom: 100%;
+}
+.amos-git-sync-panel-popover-title {
+	font-weight: 600;
+	color: var(--text-normal);
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-panel-popover-section {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+.amos-git-sync-panel-popover-label {
+	font-size: 0.88em;
+	color: var(--text-muted);
+	font-weight: 500;
+}
+.amos-git-sync-panel-seg {
+	display: flex;
+	gap: 4px;
+	padding: 2px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+}
+.amos-git-sync-panel-seg-btn {
+	flex: 1 1 0;
+	height: 24px;
+	font-size: 0.9em;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--text-muted);
+	box-shadow: none;
+	cursor: pointer;
+}
+.amos-git-sync-panel-seg-btn.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+.amos-git-sync-panel-popover-check {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	color: var(--text-normal);
+}
+.amos-git-sync-panel-popover-item {
+	text-align: left;
+	width: 100%;
+	padding: 5px 8px;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+.amos-git-sync-panel-popover-item:hover {
+	background: var(--background-modifier-hover);
+}
+.amos-git-sync-panel-popover-empty {
+	padding: 8px 4px;
+	color: var(--text-faint);
+	text-align: center;
+}
+
+/* --- Vault check warning modal --- */
+.amos-git-sync-vault-check-intro {
+	color: var(--text-muted);
+	font-size: 0.9em;
+}
+.amos-git-sync-vault-check-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-height: 260px;
+	overflow-y: auto;
+	margin: 10px 0 14px;
+}
+.amos-git-sync-vault-check-item {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 7px 10px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	cursor: pointer;
+}
+.amos-git-sync-vault-check-item:hover {
+	border-color: var(--interactive-accent);
+}
+.amos-git-sync-vault-check-path {
+	font-family: var(--font-monospace);
+	font-size: 0.85em;
+	color: var(--text-normal);
+}
+.amos-git-sync-vault-check-detail {
+	font-size: 0.82em;
+	color: var(--color-orange, #e0a03c);
+}
+
+
+/* ===== Diff view ===== */
+.amos-git-sync-diff {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+}
+.amos-git-sync-diff-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-diff-path {
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.amos-git-sync-diff-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+.amos-git-sync-diff-partial-bar {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding-right: 4px;
+	border-right: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-diff-partial-bar.is-hidden {
+	display: none;
+}
+.amos-git-sync-diff-partial-count {
+	font-family: var(--font-monospace);
+	font-size: 0.76em;
+	font-weight: 600;
+	color: var(--text-accent);
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: color-mix(in oklch, var(--interactive-accent) 14%, transparent);
+	white-space: nowrap;
+}
+.amos-git-sync-diff-partial-toggle-btn.amos-git-sync-diff-partial-toggle-btn {
+	height: 24px;
+	padding: 0 8px;
+	font-size: 0.76em;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.amos-git-sync-diff-partial-toggle-btn:hover:not(:disabled) {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+	border-color: var(--background-modifier-border-hover);
+}
+.amos-git-sync-diff-partial-toggle-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.amos-git-sync-diff-stale-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 12px;
+	font-size: 0.82em;
+	color: var(--text-warning, var(--text-normal));
+	background: rgba(var(--color-orange-rgb), 0.14);
+	border-bottom: 1px solid rgba(var(--color-orange-rgb), 0.35);
+}
+.amos-git-sync-diff-stale-banner.is-hidden {
+	display: none;
+}
+.amos-git-sync-diff-stale-btn.amos-git-sync-diff-stale-btn {
+	flex: 0 0 auto;
+	height: 24px;
+	padding: 0 10px;
+	font-size: 0.92em;
+}
+.amos-git-sync-diff-refresh-btn svg {
+	width: 14px;
+	height: 14px;
+}
+.amos-git-sync-diff-action-btn.amos-git-sync-diff-action-btn,
+.amos-git-sync-diff-layout-btn.amos-git-sync-diff-layout-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-muted);
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+	transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.amos-git-sync-diff-action-btn:hover,
+.amos-git-sync-diff-layout-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+	border-color: var(--background-modifier-border-hover);
+}
+.amos-git-sync-diff-action-btn.is-active,
+.amos-git-sync-diff-layout-btn.is-active {
+	background: var(--background-modifier-active-hover);
+	color: var(--text-accent);
+	border-color: var(--text-accent);
+}
+.amos-git-sync-diff-content {
+	flex: 1;
+	overflow: auto;
+	padding: 8px;
+}
+
+/* ===== Two-pane file diff (side-by-side or stacked) ===== */
+.amos-git-sync-diff-files {
+	display: flex;
+	flex-direction: row;
+	height: 100%;
+	min-height: min-content;
+}
+.amos-git-sync-diff-content.layout-vertical .amos-git-sync-diff-files {
+	flex-direction: column;
+}
+.amos-git-sync-diff-section {
+	flex: 1 1 50%;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--background-primary);
+}
+.amos-git-sync-diff-content.layout-vertical .amos-git-sync-diff-section {
+	flex: 1 1 auto;
+	width: 100%;
+	height: 50%;
+}
+.amos-git-sync-diff-section + .amos-git-sync-diff-section {
+	border-left: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-diff-content.layout-vertical .amos-git-sync-diff-section + .amos-git-sync-diff-section {
+	border-left: none;
+	border-top: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-diff-section-label {
+	flex: 0 0 auto;
+	padding: 4px 8px;
+	font-size: 0.78em;
+	font-weight: 600;
+	color: var(--text-muted);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	/* The version label (本地版本 / 远端版本) must always be fully visible
+	   above its own pane — never clipped by pane overflow. */
+	white-space: nowrap;
+	overflow: visible;
+}
+.amos-git-sync-diff-section-scroll {
+	flex: 1;
+	min-height: 0;
+	/* Horizontal scroll stays always-on so long lines that overflow the pane
+	   can always be revealed (instead of being silently clipped). Vertical
+	   scroll only appears when there's actual overflow. */
+	overflow-x: scroll;
+	overflow-y: auto;
+	/* Reserve space for the horizontal scrollbar so the table layout doesn't
+	   jump when the scrollbar appears / disappears. */
+	scrollbar-gutter: stable;
+	/* Drag-to-scroll affordance: hint that the pane can be panned. */
+	cursor: grab;
+}
+/* While panning, swap to the grabbing cursor, suppress text selection, and
+   disable inline buttons so the drag's end position doesn't accidentally
+   trigger accept/revert. */
+.amos-git-sync-diff-section-scroll.is-dragging {
+	cursor: grabbing;
+	user-select: none;
+}
+.amos-git-sync-diff-section-scroll.is-dragging button {
+	pointer-events: none;
+}
+/* Make the horizontal scrollbar visibly interactive — without an obvious
+   handle, users don't know that long lines are horizontally scrollable.
+   The vertical track is untouched so it remains unobtrusive when there's
+   no vertical overflow. */
+.amos-git-sync-diff-section-scroll::-webkit-scrollbar {
+	height: 12px;
+	width: 10px;
+}
+.amos-git-sync-diff-section-scroll::-webkit-scrollbar-track {
+	background: var(--background-secondary);
+	border-radius: 6px;
+}
+.amos-git-sync-diff-section-scroll::-webkit-scrollbar-thumb {
+	background: var(--background-modifier-border-hover);
+	border-radius: 6px;
+	border: 2px solid var(--background-secondary);
+}
+.amos-git-sync-diff-section-scroll::-webkit-scrollbar-thumb:hover {
+	background: var(--text-muted);
+	border-color: var(--background-secondary);
+}
+.amos-git-sync-diff-section-scroll::-webkit-scrollbar-thumb:active {
+	background: var(--text-accent);
+}
+.amos-git-sync-diff-section-scroll {
+	scrollbar-color: var(--background-modifier-border-hover) var(--background-secondary);
+	scrollbar-width: thin;
+}
+.amos-git-sync-diff-section-table {
+	width: max-content;
+	min-width: 100%;
+	border-collapse: collapse;
+	table-layout: auto;
+	font-family: var(--font-monospace);
+	font-size: 0.82em;
+	line-height: 1.45;
+}
+.amos-git-sync-diff-section-table td {
+	vertical-align: top;
+}
+/* Hatched placeholder for the side that has no content on this row
+   (deleted/added line). Applies to both diff panes. */
+.amos-git-sync-diff-cell.amos-git-sync-diff-empty {
+	background: repeating-linear-gradient(
+		45deg,
+		var(--background-primary),
+		var(--background-primary) 8px,
+		var(--background-modifier-border-hover) 8px,
+		var(--background-modifier-border-hover) 16px
+	);
+}
+.amos-git-sync-diff-num {
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    padding: 1px 6px;
+    color: var(--text-faint);
+    background: var(--background-secondary);
+    border-right: 1px solid var(--background-modifier-border);
+    user-select: none;
+    /* Flex layout: row number text on the left (right-aligned within its
+       span), accept button fixed width pinned to the right. This avoids
+       the absolute-positioning + padding-right trap where the button
+       would overlap the line number (absolute anchors against the
+       padding box, so padding doesn't reserve space for an absolute
+       child). */
+    display: flex;
+    align-items: center;
+}
+.amos-git-sync-diff-num-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    /* Left-align: keep the row number on the left edge of the num cell
+       so it doesn't visually attach to the accept button on the right.
+       The accept button is the action affordance; the line number is a
+       reference label — putting it on the left makes scanning easier and
+       keeps the gutter visually unambiguous. */
+    text-align: left;
+}
+.amos-git-sync-diff-cell {
+	padding: 1px 6px;
+	white-space: pre;
+	/* Allow long lines to overflow the (fixed-width) cell into the scroll
+	   container so they become horizontally scrollable + drag-pannable,
+	   instead of being silently clipped. */
+	overflow: visible;
+}
+/* Inner span fills the cell for short lines and grows past it for long
+   lines, which is what creates the horizontal overflow that scroll/drag
+   reveal. */
+.amos-git-sync-diff-cell-text {
+	display: inline-block;
+	white-space: pre;
+	min-width: 100%;
+	box-sizing: border-box;
+}
+.amos-git-sync-diff-row {
+	border-bottom: 1px solid var(--background-modifier-border-hover);
+}
+/* ===== Row coloring: delete=red, insert=green, change=orange ===== */
+.amos-git-sync-diff-row.state-equal .amos-git-sync-diff-cell {
+	background: var(--background-primary);
+}
+.amos-git-sync-diff-row.state-delete .amos-git-sync-diff-cell {
+	background: rgba(var(--color-red-rgb), 0.12);
+}
+.amos-git-sync-diff-row.state-insert .amos-git-sync-diff-cell {
+	background: rgba(var(--color-green-rgb), 0.12);
+}
+.amos-git-sync-diff-row.state-change .amos-git-sync-diff-cell {
+	background: rgba(var(--color-orange-rgb), 0.12);
+}
+/* Placeholder rows used to keep both sides vertically aligned */
+.amos-git-sync-diff-row.state-placeholder .amos-git-sync-diff-cell {
+	background: var(--background-primary);
+}
+.amos-git-sync-diff-row.state-placeholder {
+	border-bottom: 1px solid var(--background-modifier-border-hover);
+}
+.amos-git-sync-diff-row.state-placeholder .amos-git-sync-diff-num {
+	color: var(--text-faint);
+	background: var(--background-secondary);
+}
+.amos-git-sync-diff-row.state-empty .amos-git-sync-diff-cell {
+	color: var(--text-faint);
+	font-style: italic;
+}
+.amos-git-sync-diff-error {
+	color: var(--text-error);
+	padding: 12px;
+}
+
+/* Collapse unchanged fragments: hide the middle of long equal runs */
+.collapse-unchanged .amos-git-sync-diff-collapsed-body .amos-git-sync-diff-collapsible {
+	display: none;
+}
+.collapse-unchanged .amos-git-sync-diff-collapsed-placeholder {
+	display: table-row;
+	cursor: pointer;
+}
+.collapse-unchanged .amos-git-sync-diff-collapsed-placeholder .amos-git-sync-diff-num {
+	color: var(--text-accent);
+}
+.collapse-unchanged .amos-git-sync-diff-collapsed-placeholder .amos-git-sync-diff-cell {
+	color: var(--text-muted);
+	font-style: italic;
+}
+.collapse-unchanged .amos-git-sync-diff-collapsed-placeholder:hover {
+	background: var(--background-modifier-hover);
+}
+.collapse-unchanged .amos-git-sync-diff-collapsed-body.is-expanded .amos-git-sync-diff-collapsed-placeholder {
+	display: none;
+}
+.collapse-unchanged .amos-git-sync-diff-collapsed-body.is-expanded .amos-git-sync-diff-collapsible {
+	display: table-row;
+}
+
+/* Hide collapsed placeholder when not in collapse mode */
+.amos-git-sync-diff-collapsed-placeholder {
+	display: none;
+}
+
+/* Sync-scroll indicator for section scrollers (subtle active border) */
+.amos-git-sync-diff-content.sync-scroll-active .amos-git-sync-diff-section-scroll {
+	border-color: var(--text-accent);
+}
+
+/* Hunk-level IDEA gutter checkbox column on local-mod right pane */
+.amos-git-sync-diff-check-col {
+	width: 26px;
+	min-width: 26px;
+	max-width: 26px;
+	padding: 1px 4px;
+	text-align: center;
+	vertical-align: middle !important;
+	background: var(--background-secondary);
+	border-right: 1px solid var(--background-modifier-border);
+	user-select: none;
+}
+.amos-git-sync-diff-chunk-cb {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	vertical-align: middle;
+	border: 1px solid var(--background-modifier-border-hover);
+	border-radius: 3px;
+	background: var(--background-primary);
+	color: var(--text-on-accent);
+	cursor: pointer;
+	transition: background 0.12s ease, border-color 0.12s ease;
+}
+.amos-git-sync-diff-chunk-cb:hover:not(.is-disabled) {
+	border-color: var(--interactive-accent);
+}
+.amos-git-sync-diff-chunk-cb.is-checked {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+.amos-git-sync-diff-chunk-cb.is-disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+.amos-git-sync-diff-chunk-cb svg {
+	width: 10px;
+	height: 10px;
+	stroke-width: 3;
+}
+.amos-git-sync-diff-row.is-excluded .amos-git-sync-diff-cell,
+.amos-git-sync-diff-row.is-excluded .amos-git-sync-diff-num {
+	opacity: 0.45;
+}
+.amos-git-sync-diff-row.is-excluded.state-delete .amos-git-sync-diff-cell,
+.amos-git-sync-diff-row.is-excluded.state-insert .amos-git-sync-diff-cell,
+.amos-git-sync-diff-row.is-excluded.state-change .amos-git-sync-diff-cell {
+	background: var(--background-primary);
+}
+.amos-git-sync-diff-section-table.has-chunk-select .amos-git-sync-diff-num {
+	width: 58px;
+	min-width: 58px;
+	max-width: 58px;
+}
+
+/* Revert-chunk button inside the right gutter cell */
+.amos-git-sync-diff-num {
+	position: relative;
+}
+.amos-git-sync-diff-revert-btn.amos-git-sync-diff-revert-btn {
+	position: absolute;
+	right: 2px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 24px;
+	height: 18px;
+	padding: 0;
+	line-height: 1;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-muted);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+	opacity: 1;
+	transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.amos-git-sync-diff-revert-btn:hover {
+	color: var(--text-accent);
+	border-color: var(--text-accent);
+	background: var(--background-modifier-hover);
+	opacity: 1;
+}
+
+/* Modal button row used by revert-chunk confirm */
+.amos-git-sync-modal-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+/* ===== Identical-content hint shown in the diff view ===== */
+.amos-git-sync-diff-identical {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-muted);
+}
+.amos-git-sync-diff-identical-hint {
+	max-width: 480px;
+	line-height: 1.5;
+	margin: 0;
+}
+.amos-git-sync-diff-identical-actions {
+	display: flex;
+	gap: 10px;
+}
+.amos-git-sync-diff-identical-secondary.amos-git-sync-diff-identical-secondary {
+	background: transparent;
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	padding: 6px 14px;
+	height: auto;
+	border-radius: 4px;
+	cursor: pointer;
+}
+.amos-git-sync-diff-identical-secondary:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+/* ===== Token select modal ===== */
+.amos-git-sync-token-modal {
+	width: 520px !important;
+	max-width: 90vw !important;
+}
+
+.amos-git-sync-token-modal .modal-content {
+	display: flex;
+	flex-direction: column;
+	height: 440px;
+	overflow: hidden;
+}
+
+.amos-git-sync-token-title {
+	margin-bottom: 12px;
+	flex: 0 0 auto;
+}
+
+.amos-git-sync-token-search {
+	margin-bottom: 12px;
+}
+
+.amos-git-sync-token-search-input {
+	width: 100%;
+}
+
+.amos-git-sync-token-add-form {
+	margin-bottom: 12px;
+	padding: 12px;
+	background: var(--background-secondary);
+	border-radius: 6px;
+}
+
+.amos-git-sync-token-add-input {
+	width: 100%;
+	margin-bottom: 8px;
+}
+.amos-git-sync-token-key-preview:empty {
+	display: none;
+}
+.amos-git-sync-token-key-preview {
+	font-size: 0.8em;
+	font-family: var(--font-monospace);
+	color: var(--text-muted);
+	margin: -4px 0 8px;
+}
+
+.amos-git-sync-token-add-input[type="password"] {
+	font-family: var(--font-monospace);
+}
+
+.amos-git-sync-token-add-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.amos-git-sync-token-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 1 1 auto;
+	overflow-y: auto;
+	min-height: 0;
+	margin-bottom: 0;
+}
+
+.amos-git-sync-token-empty {
+	color: var(--text-muted);
+	font-size: 0.9em;
+	padding: 8px;
+	text-align: center;
+}
+
+.amos-git-sync-token-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.amos-git-sync-token-item.is-selected {
+	background: var(--background-modifier-form-field-highlighted);
+	border-color: var(--text-accent);
+}
+
+.amos-git-sync-token-item-left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.amos-git-sync-token-name {
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.amos-git-sync-token-badge {
+	font-size: 0.75em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--text-accent);
+	color: var(--text-on-accent);
+}
+
+.amos-git-sync-token-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 0 0 auto;
+}
+
+.amos-git-sync-token-icon-btn.amos-git-sync-token-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.amos-git-sync-token-icon-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.amos-git-sync-token-icon-btn svg {
+	width: 15px;
+	height: 15px;
+}
+
+.amos-git-sync-token-value {
+	width: 100%;
+	font-family: var(--font-monospace);
+	font-size: 0.8em;
+	color: var(--text-muted);
+	word-break: break-all;
+	margin-top: 4px;
+}
+
+.amos-git-sync-token-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 16px;
+	flex: 0 0 auto;
+}
+
+.amos-git-sync-token-footer-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* ===== Conflict resolver modal ===== */
+.amos-git-sync-conflict-modal {
+	width: auto !important;
+	max-width: 90vw !important;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.amos-git-sync-conflict-intro {
+	font-size: 0.85em;
+	color: var(--text-muted);
+	margin: 4px 0 12px;
+	line-height: 1.5;
+}
+.amos-git-sync-conflict-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	height: 210px; /* fixed height for exactly 5 items */
+	overflow-y: auto;
+	overflow-x: hidden;
+	flex-shrink: 0;
+}
+/* Conflict file list item — single row: icon | name | path */
+.amos-git-sync-conflict-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: var(--background-primary);
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+.amos-git-sync-conflict-item:hover {
+	background: var(--background-modifier-hover);
+}
+.amos-git-sync-conflict-item-status {
+	font-size: 0.7em;
+	line-height: 1;
+	flex-shrink: 0;
+	color: var(--text-faint);
+}
+.amos-git-sync-conflict-item-status.s-pending {
+	color: var(--text-warning);
+}
+.amos-git-sync-conflict-item-status.s-local {
+	color: var(--text-success);
+}
+.amos-git-sync-conflict-item-status.s-remote {
+	color: var(--text-accent);
+}
+/* Merge resolved: same "handled" green as keep-local, so a merged item is
+   visually distinct from the orange pending state. */
+.amos-git-sync-conflict-item-status.s-merge {
+	color: var(--text-success);
+}
+.amos-git-sync-conflict-item-name {
+	font-weight: 600;
+	color: var(--text-normal);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	flex-shrink: 0;
+	max-width: 110px;
+}
+.amos-git-sync-conflict-item-path {
+	font-size: 0.8em;
+	color: var(--text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.amos-git-sync-conflict-btn.amos-git-sync-conflict-btn {
+	flex: 0 0 auto;
+	padding: 6px 12px;
+	height: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	cursor: pointer;
+	font-size: 0.85em;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.amos-git-sync-conflict-btn:hover {
+	background: var(--background-modifier-hover);
+}
+.amos-git-sync-conflict-btn.is-selected {
+	border-color: var(--text-accent);
+	background: var(--background-modifier-form-field-highlighted);
+	color: var(--text-accent);
+	font-weight: 600;
+}
+.amos-git-sync-conflict-footer {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+.amos-git-sync-conflict-footer-left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.amos-git-sync-conflict-footer-right {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+.amos-git-sync-conflict-btn.is-disabled,
+.amos-git-sync-conflict-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.amos-git-sync-conflict-btn:disabled:hover {
+	background: var(--background-primary);
+}
+
+/* Confirm-pull (mod-cta) disabled until every conflict is resolved.
+   Obsidian's built-in .mod-cta doesn't visually grey out on :disabled, so we
+   scope a clear disabled style to the conflict modal footer. */
+.amos-git-sync-conflict-footer .mod-cta:disabled,
+.amos-git-sync-conflict-footer .mod-cta.is-disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+	filter: grayscale(1);
+}
+.amos-git-sync-conflict-footer .mod-cta:disabled:hover {
+	background: var(--interactive-accent);
+	filter: grayscale(1);
+}
+
+/* ===== In-modal conflict diff viewer ===== */
+.amos-git-sync-conflict-diff-frame {
+	width: min(1100px, 94vw);
+}
+.amos-git-sync-conflict-diff-modal {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	height: 82vh;
+}
+.amos-git-sync-conflict-diff-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	flex: 0 0 auto;
+}
+.amos-git-sync-conflict-diff-title {
+	font-weight: 600;
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.amos-git-sync-conflict-diff-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+.amos-git-sync-conflict-diff-btn.amos-git-sync-conflict-diff-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 26px;
+	padding: 0 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-muted);
+	font-size: 0.8em;
+	cursor: pointer;
+	transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.amos-git-sync-conflict-diff-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.amos-git-sync-conflict-diff-btn.is-active {
+	background: var(--background-modifier-active-hover);
+	color: var(--text-accent);
+	border-color: var(--text-accent);
+}
+.amos-git-sync-conflict-diff-body {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+.amos-git-sync-conflict-diff-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 12px;
+	border-top: 1px solid var(--background-modifier-border);
+	flex: 0 0 auto;
+}
+.amos-git-sync-conflict-diff-footer-left {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 6px;
+}
+.amos-git-sync-conflict-diff-footer-right {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+}
+/* Vertical (top/bottom) diff layout */
+.amos-git-sync-diff-files-vertical {
+	flex-direction: column !important;
+}
+/* Shared pane styles for the conflict diff sections. Height capping is
+   applied only in the vertical layout; without the scope, side-by-side panes
+   were capped at 50% of the body height, leaving a large blank area below
+   the diff table. */
+.amos-git-sync-diff-section-remote,
+.amos-git-sync-diff-section-local {
+	flex: 1 1 auto;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	background: var(--background-primary);
+}
+/* Vertical (top/bottom) diff layout: each pane takes at most half the body. */
+.amos-git-sync-diff-files-vertical .amos-git-sync-diff-section-remote,
+.amos-git-sync-diff-files-vertical .amos-git-sync-diff-section-local {
+	max-height: 50%;
+}
+.amos-git-sync-diff-section-remote + .amos-git-sync-diff-section-local {
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+/* Icon-only buttons in diff header */
+.amos-git-sync-conflict-diff-icon-btn {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	font-size: 14px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* ConflictResolver (conflict diff modal): widen the num column so the
+   absolute-positioned revert button — which is now shared with the tab
+   view (.amos-git-sync-diff-revert-btn) — has room and doesn't cover
+   the line number text. Matches the tab view visually. */
+/* Inline rollback button column width: each num cell must leave room
+   for the absolute-positioned revert button (.amos-git-sync-diff-revert-btn)
+   so the line number text isn't covered.
+
+   - Side-by-side (two independent panes, each with its own
+     [num + content] table): 60px per pane gutter keeps the line number +
+     revert button + padding fitting side by side in one column. */
+.amos-git-sync-diff-content.layout-side-by-side .amos-git-sync-diff-section-table .amos-git-sync-diff-num {
+    width: 60px;
+    min-width: 60px;
+    max-width: 60px;
+    box-sizing: border-box;
+}
+/* Row rolled back via the revert button — dim it to show the change is rejected */
+.amos-git-sync-diff-row.is-rolled-back {
+    opacity: 0.4;
+}
+.amos-git-sync-diff-row.is-rolled-back .amos-git-sync-diff-revert-btn {
+    background: var(--background-modifier-active-hover);
+    color: var(--text-accent);
+    border-color: var(--text-accent);
+}
+
+/* ===== Per-row "accept local / accept remote" buttons (line-level merge) =====
+   The button lives inside its own num cell as a normal flex child (not
+   absolute-positioned), pinned to the right edge by the flex layout above.
+   This way the line number text always sits to its left with a guaranteed
+   margin, and the button cannot accidentally overlap it. The num cell is
+   already position: relative (see earlier rule) but we don't need that
+   anymore — flex handles it.
+
+   Local side = left/first num cell (oldText). Remote side = right/second num
+   cell (newText). In vertical layout the same classes apply per row. */
+.amos-git-sync-diff-accept-checkbox {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--interactive-accent);
+    transition: transform 0.15s ease;
+}
+.amos-git-sync-diff-accept-checkbox:hover {
+    transform: scale(1.1);
+}
+.amos-git-sync-diff-accept-checkbox:checked {
+    accent-color: var(--interactive-accent);
+}
+
+/* Chosen-row feedback: the accepted side is tinted with an accent edge, the
+   rejected side is dimmed. Applies to whole rows (vertical layout) and to
+   individual cells (side-by-side layout). */
+.amos-git-sync-diff-row.is-accepted > td,
+.amos-git-sync-diff-num.is-accepted,
+.amos-git-sync-diff-cell.is-accepted {
+    background: var(--background-modifier-hover);
+    box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+.amos-git-sync-diff-row.is-rejected,
+.amos-git-sync-diff-num.is-rejected,
+.amos-git-sync-diff-cell.is-rejected {
+    opacity: 0.4;
+}
+
+/* Vertical layout: each panel is its own 2-column table, so the num column
+   can be wider without squeezing the content column. The flex layout on the
+   base class handles button + line-number spacing, so no padding gymnastics
+   are needed here. */
+.amos-git-sync-diff-files-vertical .amos-git-sync-diff-num {
+    width: 72px;
+    min-width: 72px;
+    max-width: 72px;
+    box-sizing: border-box;
+}
+
+/* Disabled state for the "Apply merge" button until a row is chosen */
+.amos-git-sync-conflict-btn.is-disabled,
+.amos-git-sync-conflict-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ===== Merge editor modal ===== */
+.amos-git-sync-merge-modal {
+	width: 720px !important;
+	max-width: 94vw !important;
+	display: flex;
+	flex-direction: column;
+	max-height: 86vh;
+}
+.amos-git-sync-merge-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.amos-git-sync-merge-title {
+	font-weight: 600;
+	color: var(--text-normal);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.amos-git-sync-merge-back.amos-git-sync-merge-back {
+	padding: 4px 12px;
+	height: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-muted);
+	cursor: pointer;
+	flex: 0 0 auto;
+}
+.amos-git-sync-merge-back:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.amos-git-sync-merge-hint {
+	font-size: 0.8em;
+	color: var(--text-muted);
+	margin: 0 0 10px;
+	line-height: 1.5;
+}
+.amos-git-sync-merge-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	overflow-y: auto;
+	min-height: 0;
+	flex: 1 1 auto;
+}
+.amos-git-sync-merge-equal {
+	font-size: 0.72em;
+	color: var(--text-faint);
+	font-style: italic;
+	padding: 2px 4px;
+	border-left: 2px solid var(--background-modifier-border);
+}
+.amos-git-sync-merge-chunk {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+}
+.amos-git-sync-merge-chunk-label {
+	font-size: 0.78em;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+.amos-git-sync-merge-chunk-sides {
+	display: flex;
+	gap: 8px;
+}
+.amos-git-sync-merge-side {
+	flex: 1 1 50%;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	border-radius: 4px;
+	overflow: hidden;
+}
+.amos-git-sync-merge-side-local {
+	border: 1px solid rgba(var(--color-green-rgb), 0.4);
+}
+.amos-git-sync-merge-side-remote {
+	border: 1px solid rgba(var(--color-blue-rgb), 0.4);
+}
+.amos-git-sync-merge-side-title {
+	font-size: 0.72em;
+	font-weight: 600;
+	padding: 3px 8px;
+	color: var(--text-normal);
+}
+.amos-git-sync-merge-side-local .amos-git-sync-merge-side-title {
+	background: rgba(var(--color-green-rgb), 0.14);
+	color: var(--text-success);
+}
+.amos-git-sync-merge-side-remote .amos-git-sync-merge-side-title {
+	background: rgba(var(--color-blue-rgb), 0.14);
+	color: var(--text-accent);
+}
+.amos-git-sync-merge-side-pre {
+	margin: 0;
+	padding: 6px 8px;
+	font-family: var(--font-monospace);
+	font-size: 0.78em;
+	line-height: 1.45;
+	white-space: pre-wrap;
+	word-break: break-word;
+	max-height: 180px;
+	overflow: auto;
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+.amos-git-sync-merge-chunk-btns {
+	display: flex;
+	gap: 6px;
+}
+.amos-git-sync-merge-choice.amos-git-sync-merge-choice {
+	flex: 1 1 auto;
+	padding: 5px 8px;
+	height: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	cursor: pointer;
+	font-size: 0.8em;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.amos-git-sync-merge-choice:hover {
+	background: var(--background-modifier-hover);
+}
+.amos-git-sync-merge-choice.is-selected {
+	border-color: var(--text-accent);
+	background: var(--background-modifier-form-field-highlighted);
+	color: var(--text-accent);
+	font-weight: 600;
+}
+.amos-git-sync-merge-result-label {
+	font-size: 0.82em;
+	font-weight: 600;
+	color: var(--text-normal);
+	margin-top: 4px;
+}
+.amos-git-sync-merge-result {
+	width: 100%;
+	min-height: 140px;
+	resize: vertical;
+	font-family: var(--font-monospace);
+	font-size: 0.82em;
+	line-height: 1.5;
+	box-sizing: border-box;
+	padding: 8px;
+}
+.amos-git-sync-merge-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid var(--background-modifier-border);
+	flex: 0 0 auto;
+}
