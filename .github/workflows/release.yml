@@ -96,14 +96,14 @@ jobs:
             gh release upload "$VERSION" main.js manifest.json styles.css --clobber
             gh release edit "$VERSION" \
               --draft=false \
-              --title "Amos Git Sync $VERSION" \
+              --title "$VERSION" \
               --notes-file release-notes.md \
               --latest
           else
             gh release create "$VERSION" \
               main.js manifest.json styles.css \
               --verify-tag \
-              --title "Amos Git Sync $VERSION" \
+              --title "$VERSION" \
               --notes-file release-notes.md \
               --latest
           fi
