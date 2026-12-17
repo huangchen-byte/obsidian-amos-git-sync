@@ -1,4 +1,4 @@
-import { ItemView, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { ItemView, Notice, TFile, WorkspaceLeaf, setIcon, type ViewStateResult } from "obsidian";
 import type CloudSyncPlugin from "../main";
 import { createBackend } from "../backends/index";
 import { messages } from "../utils/i18n";
@@ -129,7 +129,7 @@ export class DiffView extends ItemView {
 		return "columns-2";
 	}
 
-	async setState(state: DiffState, result: any): Promise<void> {
+	async setState(state: DiffState, result: ViewStateResult): Promise<void> {
 		this.viewState = state;
 		await super.setState(state, result);
 		// onOpen() may run after setState(); only load once the DOM is ready.
@@ -148,7 +148,7 @@ export class DiffView extends ItemView {
 		container.addClass("amos-git-sync-diff");
 
 		const header = container.createDiv("amos-git-sync-diff-header");
-		header.createEl("span", { cls: "amos-git-sync-diff-path" });
+		header.createSpan({ cls: "amos-git-sync-diff-path" });
 		const actions = header.createDiv("amos-git-sync-diff-actions");
 
 		this.partialBarEl = actions.createDiv("amos-git-sync-diff-partial-bar is-hidden");
@@ -286,7 +286,7 @@ export class DiffView extends ItemView {
 				this.diffContentEl
 					.querySelectorAll(".amos-git-sync-diff-collapsed-placeholder")
 					.forEach((el) => {
-						if (el instanceof HTMLElement) el.click();
+						if (el.instanceOf(HTMLElement)) el.click();
 					});
 			}
 		}
@@ -829,8 +829,8 @@ export class DiffView extends ItemView {
 		const expand = () => {
 			if (!beforeGroup.hasAttribute("data-expanded")) {
 				beforeGroup.setAttribute("data-expanded", "1");
-				const beforeFrag = document.createDocumentFragment();
-				const afterFrag = document.createDocumentFragment();
+				const beforeFrag = createFragment();
+				const afterFrag = createFragment();
 				for (let i = seg.start + CONTEXT_LINES; i <= seg.end - CONTEXT_LINES; i++) {
 					const { before, after } = this.buildSplitRows(rows[i], undefined, {
 						collapsible: true,
@@ -895,43 +895,48 @@ export class DiffView extends ItemView {
 		const { collapsible, isChunkFirst, showRevert, partialSupported } = opts;
 		const excluded = chunkIndex !== undefined && partialSupported && !this.includedChunks.has(chunkIndex);
 
-		const beforeTr = document.createElement("tr");
-		beforeTr.className = collapsible
-			? `amos-git-sync-diff-row amos-git-sync-diff-collapsible ${row.oldLine > 0 ? `state-${row.state}` : "state-placeholder"}`
-			: `amos-git-sync-diff-row ${row.oldLine > 0 ? `state-${row.state}` : "state-placeholder"}`;
-		if (excluded) beforeTr.classList.add("is-excluded");
-		const beforeNum = document.createElement("td");
-		beforeNum.className = "amos-git-sync-diff-num";
-		beforeNum.textContent = row.oldLine > 0 ? String(row.oldLine) : "";
-		const beforeCell = document.createElement("td");
-		beforeCell.className = `amos-git-sync-diff-cell ${row.oldLine === 0 ? "amos-git-sync-diff-empty" : ""}`;
-		const beforeText = document.createElement("span");
-		beforeText.className = "amos-git-sync-diff-cell-text";
-		beforeText.textContent = row.oldLine > 0 ? row.oldText : "";
-		beforeCell.appendChild(beforeText);
+		const beforeTr = createEl("tr", {
+			cls: collapsible
+				? `amos-git-sync-diff-row amos-git-sync-diff-collapsible ${row.oldLine > 0 ? `state-${row.state}` : "state-placeholder"}`
+				: `amos-git-sync-diff-row ${row.oldLine > 0 ? `state-${row.state}` : "state-placeholder"}`,
+		});
+		if (excluded) beforeTr.addClass("is-excluded");
+		const beforeNum = beforeTr.createEl("td", {
+			cls: "amos-git-sync-diff-num",
+			text: row.oldLine > 0 ? String(row.oldLine) : "",
+		});
+		const beforeCell = beforeTr.createEl("td", {
+			cls: `amos-git-sync-diff-cell ${row.oldLine === 0 ? "amos-git-sync-diff-empty" : ""}`,
+		});
+		beforeCell.createSpan({
+			cls: "amos-git-sync-diff-cell-text",
+			text: row.oldLine > 0 ? row.oldText : "",
+		});
 
-		const afterTr = document.createElement("tr");
-		afterTr.className = collapsible
-			? `amos-git-sync-diff-row amos-git-sync-diff-collapsible ${row.newLine > 0 ? `state-${row.state}` : "state-placeholder"}`
-			: `amos-git-sync-diff-row ${row.newLine > 0 ? `state-${row.state}` : "state-placeholder"}`;
-		if (excluded) afterTr.classList.add("is-excluded");
+		const afterTr = createEl("tr", {
+			cls: collapsible
+				? `amos-git-sync-diff-row amos-git-sync-diff-collapsible ${row.newLine > 0 ? `state-${row.state}` : "state-placeholder"}`
+				: `amos-git-sync-diff-row ${row.newLine > 0 ? `state-${row.state}` : "state-placeholder"}`,
+		});
+		if (excluded) afterTr.addClass("is-excluded");
 
-		let afterCheckCell: HTMLTableCellElement | null = null;
 		if (partialSupported) {
-			afterCheckCell = document.createElement("td");
-			afterCheckCell.className = "amos-git-sync-diff-check-col";
+			const afterCheckCell = afterTr.createEl("td", { cls: "amos-git-sync-diff-check-col" });
 			if (chunkIndex !== undefined && isChunkFirst) {
-				const cb = document.createElement("span");
 				const checked = this.includedChunks.has(chunkIndex);
-				cb.className = checked
-					? "amos-git-sync-diff-chunk-cb is-checked"
-					: "amos-git-sync-diff-chunk-cb";
-				if (this.isStale) cb.classList.add("is-disabled");
-				cb.setAttribute("role", "checkbox");
-				cb.setAttribute("tabindex", "0");
-				cb.setAttribute("aria-checked", checked ? "true" : "false");
-				cb.setAttribute("aria-label", l.diffIncludeChunk);
-				cb.title = l.diffIncludeChunk;
+				const cb = afterCheckCell.createSpan({
+					cls: checked
+						? "amos-git-sync-diff-chunk-cb is-checked"
+						: "amos-git-sync-diff-chunk-cb",
+					title: l.diffIncludeChunk,
+					attr: {
+						role: "checkbox",
+						tabindex: "0",
+						"aria-checked": checked ? "true" : "false",
+						"aria-label": l.diffIncludeChunk,
+					},
+				});
+				if (this.isStale) cb.addClass("is-disabled");
 				if (checked) setIcon(cb, "check");
 				cb.addEventListener("click", (evt) => {
 					evt.stopPropagation();
@@ -944,24 +949,21 @@ export class DiffView extends ItemView {
 						this.toggleChunk(chunkIndex);
 					}
 				});
-				afterCheckCell.appendChild(cb);
 				this.chunkCheckboxes.set(chunkIndex, cb);
 			}
 		}
 
-		const afterNum = document.createElement("td");
-		afterNum.className = "amos-git-sync-diff-num";
-		afterNum.textContent = row.newLine > 0 ? String(row.newLine) : "";
-		const afterCell = document.createElement("td");
-		afterCell.className = `amos-git-sync-diff-cell ${row.newLine === 0 ? "amos-git-sync-diff-empty" : ""}`;
-		const afterText = document.createElement("span");
-		afterText.className = "amos-git-sync-diff-cell-text";
-		afterText.textContent = row.newLine > 0 ? row.newText : "";
-		afterCell.appendChild(afterText);
-
-		beforeTr.append(beforeNum, beforeCell);
-		if (afterCheckCell) afterTr.append(afterCheckCell, afterNum, afterCell);
-		else afterTr.append(afterNum, afterCell);
+		const afterNum = afterTr.createEl("td", {
+			cls: "amos-git-sync-diff-num",
+			text: row.newLine > 0 ? String(row.newLine) : "",
+		});
+		const afterCell = afterTr.createEl("td", {
+			cls: `amos-git-sync-diff-cell ${row.newLine === 0 ? "amos-git-sync-diff-empty" : ""}`,
+		});
+		afterCell.createSpan({
+			cls: "amos-git-sync-diff-cell-text",
+			text: row.newLine > 0 ? row.newText : "",
+		});
 
 		if (chunkIndex !== undefined) {
 			let list = this.chunkRowEls.get(chunkIndex);
@@ -975,15 +977,15 @@ export class DiffView extends ItemView {
 
 		if (chunkIndex !== undefined && showRevert) {
 			const attach = (numCell: HTMLElement) => {
-				const revertBtn = document.createElement("button");
-				revertBtn.textContent = "↩";
-				revertBtn.title = l.diffRevertChunk;
-				revertBtn.className = "amos-git-sync-diff-revert-btn";
+				const revertBtn = numCell.createEl("button", {
+					text: "↩",
+					title: l.diffRevertChunk,
+					cls: "amos-git-sync-diff-revert-btn",
+				});
 				revertBtn.addEventListener("click", (evt) => {
 					evt.stopPropagation();
 					void this.onRevertChunk(chunkIndex);
 				});
-				numCell.appendChild(revertBtn);
 			};
 			if (this.localSide === "before" && row.oldLine > 0) attach(beforeNum);
 			if (this.localSide === "after" && row.newLine > 0) attach(afterNum);
@@ -1069,10 +1071,10 @@ export class DiffView extends ItemView {
 					// Stop the frame once the budget is used; resume next tick.
 					if (performance.now() - start > FRAME_BUDGET_MS) break;
 				}
-				if (idx < segments.length) requestAnimationFrame(step);
+				if (idx < segments.length) window.requestAnimationFrame(step);
 				else resolve();
 			};
-			requestAnimationFrame(step);
+			window.requestAnimationFrame(step);
 		});
 	}
 }
@@ -1090,5 +1092,5 @@ export async function openDiffView(
 		active: true,
 		state: { path, kind },
 	});
-	workspace.revealLeaf(leaf);
+	await workspace.revealLeaf(leaf);
 }

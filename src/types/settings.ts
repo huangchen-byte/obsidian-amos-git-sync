@@ -42,7 +42,7 @@ export interface SyncSettings {
 	/* common */
 	autoSyncMinutes: number;
 	syncOnStart: boolean;
-	/** @deprecated Migrated to the plugin-managed section of .gitignore. */
+	/** Legacy field migrated to the plugin-managed section of .gitignore. */
 	excludeFolders?: string;
 	debugLog: boolean;
 	commitMode: CommitMode;

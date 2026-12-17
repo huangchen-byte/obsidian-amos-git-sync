@@ -1,4 +1,4 @@
-import { App, DropdownComponent, Notice, PluginSettingTab, setIcon, Setting } from "obsidian";
+import { App, DropdownComponent, Notice, PluginSettingTab, Setting } from "obsidian";
 import { messages } from "../utils/i18n";
 import type CloudSyncPlugin from "../main";
 import type { TokenManager } from "../core/token-manager";
@@ -12,7 +12,7 @@ import {
 } from "../types/settings";
 import {
 	clearBranchCache,
-	DEFAULT_GITIGNORE_RULES,
+	getDefaultGitignoreRules,
 	getCachedBranches,
 	hostCfg,
 	setCachedBranches,
@@ -33,6 +33,7 @@ export class SyncSettingTab extends PluginSettingTab {
 	private branchFetchSeq = 0;
 	private gitignoreSaveTimer: number | null = null;
 	private targetSummaryEl: HTMLElement | null = null;
+	private displaySeq = 0;
 
 	constructor(app: App, private plugin: CloudSyncPlugin) {
 		super(app, plugin);
@@ -51,7 +52,12 @@ export class SyncSettingTab extends PluginSettingTab {
 		super.hide();
 	}
 
-	async display(): Promise<void> {
+	display(): void {
+		void this.renderDisplay();
+	}
+
+	private async renderDisplay(): Promise<void> {
+		const seq = ++this.displaySeq;
 		const { containerEl } = this;
 		containerEl.empty();
 		this.branchWidgets.clear();
@@ -59,8 +65,10 @@ export class SyncSettingTab extends PluginSettingTab {
 		const s = this.plugin.settings;
 		const saveUi = () => this.plugin.savePluginData({ notifyPanels: true, refreshRemote: false });
 		const gitignoreContent = await this.plugin.gitIgnoreManager.readFullContent();
+		if (seq !== this.displaySeq) return;
 
 		await this.plugin.migrateTokensToKeychain();
+		if (seq !== this.displaySeq) return;
 		const hasKeychain = !!this.app.secretStorage;
 
 		// ── 1. 仓库设置 ──────────────────────────────────────
@@ -81,7 +89,7 @@ export class SyncSettingTab extends PluginSettingTab {
 					.onChange(async (v) => {
 						s.backend = v as BackendType;
 						await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
-						void this.display();
+						await this.renderDisplay();
 					})
 			);
 
@@ -249,8 +257,8 @@ export class SyncSettingTab extends PluginSettingTab {
 						l.resetConfirmTitle,
 						l.resetConfirmDesc,
 						l.buttonReset,
-						async () => {
-							await this.plugin.resetSyncState();
+						() => {
+							void this.plugin.resetSyncState();
 						}
 					).open();
 				})
@@ -282,7 +290,7 @@ export class SyncSettingTab extends PluginSettingTab {
 			}
 			await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
 			new Notice(l.settingsQuickUrlSuccess(parsed.host, parsed.owner, parsed.repo));
-			await this.display();
+			await this.renderDisplay();
 			void this.refreshBranchDropdown(parsed.host);
 		};
 
@@ -487,7 +495,7 @@ export class SyncSettingTab extends PluginSettingTab {
 					.setTooltip(activeKey || l.selectToken)
 					.onClick(() => {
 						new TokenSelectModal(this.app, this.plugin, host, () => {
-							void this.display().then(() => this.refreshBranchDropdown(host));
+							void this.renderDisplay().then(() => this.refreshBranchDropdown(host));
 						}).open();
 					})
 			);
@@ -598,23 +606,25 @@ export class SyncSettingTab extends PluginSettingTab {
 			});
 		});
 
-		presetBtn.addEventListener("click", async () => {
-			let added = 0;
-			for (const rule of DEFAULT_GITIGNORE_RULES) {
-				if (await this.plugin.gitIgnoreManager.appendRule(rule)) {
-					added++;
+		presetBtn.addEventListener("click", () => {
+			void (async () => {
+				let added = 0;
+				for (const rule of getDefaultGitignoreRules(this.app.vault.configDir)) {
+					if (await this.plugin.gitIgnoreManager.appendRule(rule)) {
+						added++;
+					}
 				}
-			}
-			if (added > 0) {
-				const updated = await this.plugin.gitIgnoreManager.readFullContent();
-				editorRef.value = updated;
-				saveBadge.setText(l.gitignoreSaved);
-				saveBadge.addClass("is-saved");
-				await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
-				new Notice(l.gitignorePresetAdded(added));
-			} else {
-				new Notice(l.gitignorePresetNone);
-			}
+				if (added > 0) {
+					const updated = await this.plugin.gitIgnoreManager.readFullContent();
+					editorRef.value = updated;
+					saveBadge.setText(l.gitignoreSaved);
+					saveBadge.addClass("is-saved");
+					await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
+					new Notice(l.gitignorePresetAdded(added));
+				} else {
+					new Notice(l.gitignorePresetNone);
+				}
+			})();
 		});
 	}
 

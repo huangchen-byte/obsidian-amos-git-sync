@@ -66,17 +66,17 @@ export function renderGearPopover(footer: HTMLElement, cb: GearPopoverCallbacks)
 		perFileBtn.toggleClass("is-active", s.commitMode === "per-file");
 	};
 	syncSeg();
-	batchBtn.addEventListener("click", async () => {
+	batchBtn.addEventListener("click", () => {
 		s.commitMode = "batch";
 		syncSeg();
 		cb.onUpdatePlaceholder();
-		await cb.plugin.savePluginData({ notifyPanels: false });
+		void cb.plugin.savePluginData({ notifyPanels: false });
 	});
-	perFileBtn.addEventListener("click", async () => {
+	perFileBtn.addEventListener("click", () => {
 		s.commitMode = "per-file";
 		syncSeg();
 		cb.onUpdatePlaceholder();
-		await cb.plugin.savePluginData({ notifyPanels: false });
+		void cb.plugin.savePluginData({ notifyPanels: false });
 	});
 
 	// 2. Vault 提交前检查

@@ -187,7 +187,7 @@ const en = {
 
 	previewTitle: "Sync preview (not executed)",
 	executionTitle: "Sync execution",
-	pathFailed: (path: string, message: string) => `Failed to process \"${path}\": ${message}`,
+	pathFailed: (path: string, message: string) => `Failed to process "${path}": ${message}`,
 	pushPartiallyFailed: (pushed: number, deletedRemote: number, failures: string[]) =>
 		`Sync finished with ${failures.length} file(s) not transferred ` +
 		`(uploaded ${pushed}, deleted remote ${deletedRemote}). ` +

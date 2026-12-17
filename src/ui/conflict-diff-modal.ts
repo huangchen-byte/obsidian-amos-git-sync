@@ -250,7 +250,6 @@ export class ConflictDiffModal extends Modal {
 
 	private render(): void {
 		if (!this.loaded) return;
-		const l = messages();
 		this.bodyEl.empty();
 		// Drop drag-scroll listeners from the previous render before the
 		// scroll containers are recreated.
@@ -352,8 +351,8 @@ export class ConflictDiffModal extends Modal {
 			remotePh.createEl("td", { cls: "amos-git-sync-diff-num" }).setText("\u22EF"); /* ⋯ */
 			remotePh.createEl("td", { cls: "amos-git-sync-diff-cell" }).setText(l.diffUnchangedLines(hidden));
 
-			const fragLocal = document.createDocumentFragment();
-			const fragRemote = document.createDocumentFragment();
+			const fragLocal = createFragment();
+			const fragRemote = createFragment();
 			for (let i = seg.start + ctx; i <= seg.end - ctx; i++) {
 				const { remoteEl, localEl } = this.buildVerticalPair(this.rows[i], true, i);
 				fragLocal.appendChild(localEl);
@@ -434,8 +433,8 @@ export class ConflictDiffModal extends Modal {
 			localPh.createEl("td", { cls: "amos-git-sync-diff-num" }).setText("\u22EF"); /* ⋯ */
 			localPh.createEl("td", { cls: "amos-git-sync-diff-cell" }).setText(l.diffUnchangedLines(hidden));
 
-			const fragRemote = document.createDocumentFragment();
-			const fragLocal = document.createDocumentFragment();
+			const fragRemote = createFragment();
+			const fragLocal = createFragment();
 			for (let i = seg.start + ctx; i <= seg.end - ctx; i++) {
 				const { remoteEl, localEl } = this.buildVerticalPair(this.rows[i], true, i);
 				fragRemote.appendChild(remoteEl);
@@ -479,56 +478,48 @@ export class ConflictDiffModal extends Modal {
 		const choice = this.lineChoices.get(rowIndex);
 
 		/* Remote row (newText / newLine) — top panel */
-		const remoteTr = document.createElement("tr");
-		remoteTr.className =
-			`amos-git-sync-diff-row${cls} ${row.newLine > 0 ? `state-${row.state}` : "state-placeholder"}`;
-		const remoteNum = document.createElement("td");
-		remoteNum.className = "amos-git-sync-diff-num";
-		const remoteNumText = remoteNum.createEl("span", {
-			cls: "amos-git-sync-diff-num-text",
+		const remoteTr = createEl("tr", {
+			cls: `amos-git-sync-diff-row${cls} ${row.newLine > 0 ? `state-${row.state}` : "state-placeholder"}`,
 		});
-		// Fall back to the local line number when the row is missing on the
-		// remote side (state "delete"): the cell is empty but the gutter still
-		// shows an anchor so the user can see which local row this "accept
-		// remote" button belongs to.
-		remoteNumText.textContent =
-			row.newLine > 0
-				? String(row.newLine)
-				: row.oldLine > 0
-					? String(row.oldLine)
-					: "";
-		const remoteCell = document.createElement("td");
-		remoteCell.className = "amos-git-sync-diff-cell" + (row.newLine === 0 ? " amos-git-sync-diff-empty" : "");
-		const remoteText = document.createElement("span");
-		remoteText.className = "amos-git-sync-diff-cell-text";
-		remoteText.textContent = row.newText;
-		remoteCell.appendChild(remoteText);
-		remoteTr.append(remoteNum, remoteCell);
+		const remoteNum = remoteTr.createEl("td", { cls: "amos-git-sync-diff-num" });
+		remoteNum.createSpan({
+			cls: "amos-git-sync-diff-num-text",
+			text:
+				row.newLine > 0
+					? String(row.newLine)
+					: row.oldLine > 0
+						? String(row.oldLine)
+						: "",
+		});
+		const remoteCell = remoteTr.createEl("td", {
+			cls: "amos-git-sync-diff-cell" + (row.newLine === 0 ? " amos-git-sync-diff-empty" : ""),
+		});
+		remoteCell.createSpan({
+			cls: "amos-git-sync-diff-cell-text",
+			text: row.newText,
+		});
 
 		/* Local row (oldText / oldLine) — bottom panel */
-		const localTr = document.createElement("tr");
-		localTr.className =
-			`amos-git-sync-diff-row${cls} ${row.oldLine > 0 ? `state-${row.state}` : "state-placeholder"}`;
-		const localNum = document.createElement("td");
-		localNum.className = "amos-git-sync-diff-num";
-		const localNumText = localNum.createEl("span", {
-			cls: "amos-git-sync-diff-num-text",
+		const localTr = createEl("tr", {
+			cls: `amos-git-sync-diff-row${cls} ${row.oldLine > 0 ? `state-${row.state}` : "state-placeholder"}`,
 		});
-		// Mirror fallback: an "insert" row (only on the remote side) still
-		// shows the remote line number on the local gutter as an anchor.
-		localNumText.textContent =
-			row.oldLine > 0
-				? String(row.oldLine)
-				: row.newLine > 0
-					? String(row.newLine)
-					: "";
-		const localCell = document.createElement("td");
-		localCell.className = "amos-git-sync-diff-cell" + (row.oldLine === 0 ? " amos-git-sync-diff-empty" : "");
-		const localText = document.createElement("span");
-		localText.className = "amos-git-sync-diff-cell-text";
-		localText.textContent = row.oldText;
-		localCell.appendChild(localText);
-		localTr.append(localNum, localCell);
+		const localNum = localTr.createEl("td", { cls: "amos-git-sync-diff-num" });
+		localNum.createSpan({
+			cls: "amos-git-sync-diff-num-text",
+			text:
+				row.oldLine > 0
+					? String(row.oldLine)
+					: row.newLine > 0
+						? String(row.newLine)
+						: "",
+		});
+		const localCell = localTr.createEl("td", {
+			cls: "amos-git-sync-diff-cell" + (row.oldLine === 0 ? " amos-git-sync-diff-empty" : ""),
+		});
+		localCell.createSpan({
+			cls: "amos-git-sync-diff-cell-text",
+			text: row.oldText,
+		});
 
 		/* One accept button per side, inline in the num cell: the remote button
 		   lives on the remote (top) row, the local button on the local (bottom)

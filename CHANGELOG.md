@@ -1,3 +1,15 @@
+# 1.0.1
+
+修复 Obsidian 官方插件审核报告中的代码规范、跨窗口兼容、CSS 与文档问题，并补充构建溯源证明。
+
+## 变更内容
+
+- **配置目录动态适配**：`.gitignore` 默认忽略规则与预设规则改为通过 `vault.configDir` 动态生成，兼容自定义配置目录。
+- **Obsidian DOM 与跨窗口规范**：将 Diff 视图与冲突对比弹窗中的原生 `document.createElement` / `document.createDocumentFragment` 替换为 Obsidian 的 `createEl` / `createSpan` / `createFragment`；适配 `instanceOf(HTMLElement)` 与 `window.requestAnimationFrame()`。
+- **异步与类型安全**：将 `SyncSettingTab.display()` 改为同步签名并防止重复渲染竞态；补全 `workspace.revealLeaf()` 的 `await` 与异步事件回调包裹；消除 `any`、多余非空断言、未安全赋值、多余转义符及未使用导入/变量。
+- **样式与文档**：移除 `styles.css` 中全部 `!important` 声明并改用更高权重选择器；将根目录 `README.md` 切换为纯英文文档并将中文文档迁移至 `README.zh-CN.md`。
+- **发布安全**：在 GitHub Release 工作流中接入 `actions/attest-build-provenance`，为发布产物生成构建溯源证明。
+
 # 1.0.0
 
 Amos Git Sync（`amos-git-sync`）首个正式版本发布，面向 Obsidian 桌面端与移动端（最低版本 `1.11.4`）提供基于 Git 托管平台 REST API 的免本地 Git 双向同步与侧边栏版本控制能力。

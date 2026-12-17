@@ -30,14 +30,16 @@ export interface HostCfg {
 	fetchBranches: (owner: string, repo: string, token: string, baseUrl?: string) => Promise<string[]>;
 }
 
-export const DEFAULT_GITIGNORE_RULES = [
-	".git",
-	"_amos-git-sync-log.md",
-	".trash",
-	".obsidian/workspace.json",
-	".obsidian/workspace-mobile.json",
-	".obsidian/plugins/amos-git-sync/data.json",
-];
+export function getDefaultGitignoreRules(configDir: string): string[] {
+	return [
+		".git",
+		"_amos-git-sync-log.md",
+		".trash",
+		`${configDir}/workspace.json`,
+		`${configDir}/workspace-mobile.json`,
+		`${configDir}/plugins/amos-git-sync/data.json`,
+	];
+}
 
 export function hostCfg(host: Host): HostCfg {
 	switch (host) {

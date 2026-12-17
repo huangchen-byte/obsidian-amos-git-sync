@@ -28,11 +28,11 @@ export class VaultCheckModal extends Modal {
 			const row = list.createDiv("amos-git-sync-vault-check-item");
 			row.createSpan({ text: issue.path, cls: "amos-git-sync-vault-check-path" });
 			row.createSpan({ text: issue.detail, cls: "amos-git-sync-vault-check-detail" });
-			row.addEventListener("click", async () => {
+			row.addEventListener("click", () => {
 				const file = this.app.vault.getAbstractFileByPath(issue.path);
 				if (file instanceof TFile) {
 					this.close();
-					await this.app.workspace.getLeaf("tab").openFile(file);
+					void this.app.workspace.getLeaf("tab").openFile(file);
 				}
 			});
 		}

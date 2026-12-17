@@ -103,7 +103,6 @@ export class ConflictResolverModal extends Modal {
 	private updateItem(path: string): void {
 		const el = this.itemEls.get(path);
 		if (!el) return;
-		const l = messages();
 		const res = this.resolutions.get(path);
 		let icon = "\u25CF"; /* ● */
 		let key: "local" | "remote" | "merge" | "pending" = "pending";

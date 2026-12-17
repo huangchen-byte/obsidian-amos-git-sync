@@ -10,21 +10,23 @@ const MANAGED_END = "# <<< amos-git-sync managed exclusions <<<";
  * Default .gitignore created when none exists.
  * These rules live in a user-editable file rather than being hardcoded in the plugin.
  */
-const DEFAULT_GITIGNORE = [
-	"# Git internal version control data, must never be synced",
-	".git",
-	"",
-	"# Plugin diagnostic log",
-	"_amos-git-sync-log.md",
-	"",
-	"# Obsidian trash directory",
-	".trash",
-	"",
-	"# Obsidian workspace layout files, stores panel and tab states. Do not sync across different devices",
-	".obsidian/workspace.json",
-	".obsidian/workspace-mobile.json",
-	".obsidian/plugins/amos-git-sync/data.json",
-].join("\n");
+function buildDefaultGitignore(configDir: string): string {
+	return [
+		"# Git internal version control data, must never be synced",
+		".git",
+		"",
+		"# Plugin diagnostic log",
+		"_amos-git-sync-log.md",
+		"",
+		"# Obsidian trash directory",
+		".trash",
+		"",
+		"# Obsidian workspace layout files, stores panel and tab states. Do not sync across different devices",
+		`${configDir}/workspace.json`,
+		`${configDir}/workspace-mobile.json`,
+		`${configDir}/plugins/amos-git-sync/data.json`,
+	].join("\n");
+}
 
 /**
  * Manages .gitignore-based exclusion for the sync engine.
@@ -47,7 +49,7 @@ export class GitIgnoreManager {
 	async ensureExists(): Promise<void> {
 		const adapter = this.vault.adapter;
 		if (!(await adapter.exists(GITIGNORE_FILE))) {
-			await adapter.write(GITIGNORE_FILE, DEFAULT_GITIGNORE);
+			await adapter.write(GITIGNORE_FILE, buildDefaultGitignore(this.vault.configDir));
 		}
 	}
 
@@ -134,7 +136,7 @@ export class GitIgnoreManager {
 		await this.ensureExists();
 		let content = (await adapter.exists(GITIGNORE_FILE))
 			? await adapter.read(GITIGNORE_FILE)
-			: DEFAULT_GITIGNORE;
+			: buildDefaultGitignore(this.vault.configDir);
 
 		const folders = foldersText
 			.split(",")

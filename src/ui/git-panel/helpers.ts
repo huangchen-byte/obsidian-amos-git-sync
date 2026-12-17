@@ -107,7 +107,7 @@ export function checkboxState(cb: HTMLElement): CheckState {
 
 export function loadCommitHistory(app: App): string[] {
 	try {
-		const raw = app.loadLocalStorage(COMMIT_HISTORY_KEY);
+		const raw: unknown = app.loadLocalStorage(COMMIT_HISTORY_KEY);
 		if (Array.isArray(raw)) {
 			return raw.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
 		}

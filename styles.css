@@ -37,13 +37,13 @@
 }
 
 /* ===== Settings tab section headers & helpers ===== */
-.amos-git-sync-section-header {
-	padding: 18px 0 6px !important;
-	margin-top: 4px !important;
-	background: none !important;
-	border: none !important;
-	box-shadow: none !important;
-	border-radius: 0 !important;
+.setting-item.amos-git-sync-section-header {
+	padding: 18px 0 6px;
+	margin-top: 4px;
+	background: none;
+	border: none;
+	box-shadow: none;
+	border-radius: 0;
 }
 .amos-git-sync-section-header .setting-item-name {
 	font-size: var(--font-ui-medium);
@@ -712,15 +712,15 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-.amos-git-sync-panel-split-chevron {
+.amos-git-sync-panel .amos-git-sync-panel-split-chevron {
 	display: none;
 	align-items: center;
 	justify-content: center;
 	width: 24px;
 	padding: 0;
-	border-left: 1px solid color-mix(in oklch, var(--text-on-accent) 28%, transparent) !important;
-	border-top-left-radius: 0 !important;
-	border-bottom-left-radius: 0 !important;
+	border-left: 1px solid color-mix(in oklch, var(--text-on-accent) 28%, transparent);
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
 }
 .amos-git-sync-panel-split-chevron svg {
 	width: 13px;
@@ -788,11 +788,11 @@
 	.amos-git-sync-panel-pull-btn {
 		display: none;
 	}
-	.amos-git-sync-panel-commit-btn {
-		border-top-right-radius: 0 !important;
-		border-bottom-right-radius: 0 !important;
+	.amos-git-sync-panel .amos-git-sync-panel-commit-btn {
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
 	}
-	.amos-git-sync-panel-split-chevron {
+	.amos-git-sync-panel .amos-git-sync-panel-split-chevron {
 		display: inline-flex;
 	}
 }
@@ -1289,13 +1289,13 @@
 }
 
 /* Hunk-level IDEA gutter checkbox column on local-mod right pane */
-.amos-git-sync-diff-check-col {
+.amos-git-sync-diff-section-table .amos-git-sync-diff-check-col {
 	width: 26px;
 	min-width: 26px;
 	max-width: 26px;
 	padding: 1px 4px;
 	text-align: center;
-	vertical-align: middle !important;
+	vertical-align: middle;
 	background: var(--background-secondary);
 	border-right: 1px solid var(--background-modifier-border);
 	user-select: none;
@@ -1421,9 +1421,9 @@
 }
 
 /* ===== Token select modal ===== */
-.amos-git-sync-token-modal {
-	width: 520px !important;
-	max-width: 90vw !important;
+.modal.amos-git-sync-token-modal {
+	width: 520px;
+	max-width: 90vw;
 }
 
 .amos-git-sync-token-modal .modal-content {
@@ -1589,9 +1589,9 @@
 }
 
 /* ===== Conflict resolver modal ===== */
-.amos-git-sync-conflict-modal {
-	width: auto !important;
-	max-width: 90vw !important;
+.modal.amos-git-sync-conflict-modal {
+	width: auto;
+	max-width: 90vw;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -1808,8 +1808,8 @@
 	gap: 6px;
 }
 /* Vertical (top/bottom) diff layout */
-.amos-git-sync-diff-files-vertical {
-	flex-direction: column !important;
+.amos-git-sync-diff-files.amos-git-sync-diff-files-vertical {
+	flex-direction: column;
 }
 /* Shared pane styles for the conflict diff sections. Height capping is
    applied only in the vertical layout; without the scope, side-by-side panes
@@ -1930,9 +1930,9 @@
 }
 
 /* ===== Merge editor modal ===== */
-.amos-git-sync-merge-modal {
-	width: 720px !important;
-	max-width: 94vw !important;
+.modal.amos-git-sync-merge-modal {
+	width: 720px;
+	max-width: 94vw;
 	display: flex;
 	flex-direction: column;
 	max-height: 86vh;

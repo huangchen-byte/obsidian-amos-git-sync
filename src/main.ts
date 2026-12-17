@@ -1,4 +1,4 @@
-import { Notice, Platform, Plugin, TFile } from "obsidian";
+import { Notice, Plugin, TFile } from "obsidian";
 import { GitIgnoreManager } from "./core/gitignore";
 import { formatDateTime, formatTime, messages } from "./utils/i18n";
 import { DEFAULT_SETTINGS, type SyncSettings } from "./types/settings";
@@ -259,7 +259,7 @@ export default class CloudSyncPlugin extends Plugin {
 			leaf = sideLeaf;
 			await leaf.setViewState({ type: GIT_PANEL_VIEW_TYPE, active: true });
 		}
-		workspace.revealLeaf(leaf);
+		await workspace.revealLeaf(leaf);
 	}
 
 	/** Shows a Notice summarizing a sync result (used by the Git panel). */

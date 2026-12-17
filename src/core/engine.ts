@@ -366,7 +366,7 @@ export class SyncEngine {
 		// Manually resolve conflicts when resolutions were supplied.
 		if (conflictMode) {
 			for (const c of plan.conflictEntries) {
-				const res = conflictResolutions!.get(c.path);
+				const res = conflictResolutions?.get(c.path);
 				const action: "local" | "remote" | "merge" = res
 					? res.action
 					: c.preferred === "local"
