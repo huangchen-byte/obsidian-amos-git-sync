@@ -1,4 +1,12 @@
-import { App, DropdownComponent, Notice, PluginSettingTab, Setting } from "obsidian";
+import {
+	App,
+	DropdownComponent,
+	Notice,
+	PluginSettingTab,
+	Setting,
+	type SettingDefinitionItem,
+	type SettingGroupItem,
+} from "obsidian";
 import { messages } from "../utils/i18n";
 import type CloudSyncPlugin from "../main";
 import type { TokenManager } from "../core/token-manager";
@@ -8,7 +16,6 @@ import {
 	DEFAULT_SETTINGS,
 	type BackendType,
 	type PanelViewMode,
-	type SyncSettings,
 } from "../types/settings";
 import {
 	clearBranchCache,
@@ -33,7 +40,6 @@ export class SyncSettingTab extends PluginSettingTab {
 	private branchFetchSeq = 0;
 	private gitignoreSaveTimer: number | null = null;
 	private targetSummaryEl: HTMLElement | null = null;
-	private displaySeq = 0;
 
 	constructor(app: App, private plugin: CloudSyncPlugin) {
 		super(app, plugin);
@@ -52,225 +58,397 @@ export class SyncSettingTab extends PluginSettingTab {
 		super.hide();
 	}
 
-	display(): void {
-		void this.renderDisplay();
+	getControlValue(key: string): unknown {
+		const s = this.plugin.settings;
+		switch (key) {
+			case "backend":
+				return s.backend;
+			case "syncOnStart":
+				return s.syncOnStart;
+			case "autoSyncMinutes":
+				return s.autoSyncMinutes;
+			case "mergeStrategy":
+				return s.mergeStrategy;
+			case "commitMode":
+				return s.commitMode;
+			case "showSyncRibbon":
+				return s.showSyncRibbon;
+			case "showPanelRibbon":
+				return s.showPanelRibbon;
+			case "panelViewMode":
+				return s.panelViewMode;
+			case "panelShowStatusBadge":
+				return s.panelShowStatusBadge;
+			case "checkLargeFileMB":
+				return s.checkLargeFileMB;
+			case "debugLog":
+				return s.debugLog;
+			default:
+				return undefined;
+		}
 	}
 
-	private async renderDisplay(): Promise<void> {
-		const seq = ++this.displaySeq;
-		const { containerEl } = this;
-		containerEl.empty();
-		this.branchWidgets.clear();
-		const l = messages();
+	async setControlValue(key: string, value: unknown): Promise<void> {
 		const s = this.plugin.settings;
 		const saveUi = () => this.plugin.savePluginData({ notifyPanels: true, refreshRemote: false });
-		const gitignoreContent = await this.plugin.gitIgnoreManager.readFullContent();
-		if (seq !== this.displaySeq) return;
 
-		await this.plugin.migrateTokensToKeychain();
-		if (seq !== this.displaySeq) return;
-		const hasKeychain = !!this.app.secretStorage;
-
-		// ── 1. 仓库设置 ──────────────────────────────────────
-		this.createSectionHeader(containerEl, l.sectionRepo);
-		this.targetSummaryEl = containerEl.createDiv("amos-git-sync-target-summary");
-		this.updateTargetSummary();
-
-		new Setting(containerEl)
-			.setName(l.settingsBackend)
-			.setDesc(l.settingsBackendDesc)
-			.addDropdown((d) =>
-				d
-					.addOption("gitee", l.optionGitee)
-					.addOption("github", l.optionGithub)
-					.addOption("gitlab", l.optionGitlab)
-					.addOption("gitea", l.optionGitea)
-					.setValue(s.backend)
-					.onChange(async (v) => {
-						s.backend = v as BackendType;
-						await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
-						await this.renderDisplay();
-					})
-			);
-
-		this.renderQuickUrlParser();
-
-		if (s.backend === "gitee") {
-			await this.renderRepoSection("gitee", l.settingsGiteeToken, l.settingsGiteeTokenDesc, hasKeychain);
-		} else if (s.backend === "github") {
-			await this.renderRepoSection("github", l.settingsGithubToken, l.settingsGithubTokenDesc, hasKeychain);
-		} else if (s.backend === "gitlab") {
-			this.renderInstanceUrlSetting("gitlab", l.settingsGitlabUrl, l.settingsGitlabUrlDesc, DEFAULT_GITLAB_URL);
-			await this.renderRepoSection("gitlab", l.settingsGitlabToken, l.settingsGitlabTokenDesc, hasKeychain);
-		} else {
-			this.renderInstanceUrlSetting("gitea", l.settingsGiteaUrl, l.settingsGiteaUrlDesc, DEFAULT_GITEA_URL);
-			await this.renderRepoSection("gitea", l.settingsGiteaToken, l.settingsGiteaTokenDesc, hasKeychain);
+		switch (key) {
+			case "backend":
+				if (value === "gitee" || value === "github" || value === "gitlab" || value === "gitea") {
+					s.backend = value;
+					await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
+					this.update();
+				}
+				break;
+			case "syncOnStart":
+				if (typeof value === "boolean") {
+					s.syncOnStart = value;
+					await saveUi();
+				}
+				break;
+			case "autoSyncMinutes": {
+				const n = Number(value);
+				s.autoSyncMinutes = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+				await saveUi();
+				this.plugin.setupAutoSync();
+				break;
+			}
+			case "mergeStrategy":
+				if (value === "mtime" || value === "remote" || value === "local") {
+					s.mergeStrategy = value;
+					await saveUi();
+				}
+				break;
+			case "commitMode":
+				if (value === "batch" || value === "per-file") {
+					s.commitMode = value;
+					await saveUi();
+				}
+				break;
+			case "showSyncRibbon":
+				if (typeof value === "boolean") {
+					s.showSyncRibbon = value;
+					await saveUi();
+					this.plugin.updateRibbonIcons();
+				}
+				break;
+			case "showPanelRibbon":
+				if (typeof value === "boolean") {
+					s.showPanelRibbon = value;
+					await saveUi();
+					this.plugin.updateRibbonIcons();
+				}
+				break;
+			case "panelViewMode":
+				if (value === "tree" || value === "flat") {
+					s.panelViewMode = value as PanelViewMode;
+					await saveUi();
+				}
+				break;
+			case "panelShowStatusBadge":
+				if (typeof value === "boolean") {
+					s.panelShowStatusBadge = value;
+					await saveUi();
+				}
+				break;
+			case "checkLargeFileMB": {
+				const n = Number(value);
+				s.checkLargeFileMB = Number.isFinite(n) && n >= 0 ? Math.floor(n) : 10;
+				await saveUi();
+				break;
+			}
+			case "debugLog":
+				if (typeof value === "boolean") {
+					s.debugLog = value;
+					await saveUi();
+				}
+				break;
 		}
-
-		// ── 2. 同步设置 ──────────────────────────────────────
-		this.createSectionHeader(containerEl, l.sectionAutoSync);
-
-		new Setting(containerEl)
-			.setName(l.settingsSyncOnStart)
-			.setDesc(l.settingsSyncOnStartDesc)
-			.addToggle((t) =>
-				t.setValue(s.syncOnStart).onChange(async (v) => {
-					s.syncOnStart = v;
-					await saveUi();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(l.settingsAutoSync)
-			.setDesc(l.settingsAutoSyncDesc)
-			.addText((t) => {
-				t.setValue(String(s.autoSyncMinutes)).onChange(async (v) => {
-					const n = Number(v);
-					s.autoSyncMinutes = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-					await saveUi();
-					this.plugin.setupAutoSync();
-				});
-				t.inputEl.type = "number";
-				t.inputEl.min = "0";
-				t.inputEl.step = "1";
-				t.inputEl.inputMode = "numeric";
-			});
-
-		new Setting(containerEl)
-			.setName(l.settingsMergeStrategy)
-			.setDesc(l.settingsMergeStrategyDesc)
-			.addDropdown((d) =>
-				d
-					.addOption("mtime", l.optionMergeMtime)
-					.addOption("remote", l.optionMergeRemote)
-					.addOption("local", l.optionMergeLocal)
-					.setValue(s.mergeStrategy)
-					.onChange(async (v) => {
-						s.mergeStrategy = v as SyncSettings["mergeStrategy"];
-						await saveUi();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName(l.settingsCommitMode)
-			.setDesc(l.settingsCommitModeDesc)
-			.addDropdown((d) =>
-				d
-					.addOption("batch", l.optionBatch)
-					.addOption("per-file", l.optionPerFile)
-					.setValue(s.commitMode)
-					.onChange(async (v) => {
-						s.commitMode = v as SyncSettings["commitMode"];
-						await saveUi();
-					})
-			);
-
-		// ── 3. 界面与面板 ────────────────────────────────────
-		this.createSectionHeader(containerEl, l.sectionUiPanel);
-
-		new Setting(containerEl)
-			.setName(l.settingsShowSyncRibbon)
-			.setDesc(l.settingsShowSyncRibbonDesc)
-			.addToggle((t) =>
-				t.setValue(s.showSyncRibbon).onChange(async (v) => {
-					s.showSyncRibbon = v;
-					await saveUi();
-					this.plugin.updateRibbonIcons();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(l.settingsShowPanelRibbon)
-			.setDesc(l.settingsShowPanelRibbonDesc)
-			.addToggle((t) =>
-				t.setValue(s.showPanelRibbon).onChange(async (v) => {
-					s.showPanelRibbon = v;
-					await saveUi();
-					this.plugin.updateRibbonIcons();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(l.settingsPanelViewMode)
-			.setDesc(l.settingsPanelViewModeDesc)
-			.addDropdown((d) =>
-				d
-					.addOption("tree", l.optionPanelTree)
-					.addOption("flat", l.optionPanelFlat)
-					.setValue(s.panelViewMode)
-					.onChange(async (v) => {
-						s.panelViewMode = v as PanelViewMode;
-						await saveUi();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName(l.settingsPanelShowBadge)
-			.setDesc(l.settingsPanelShowBadgeDesc)
-			.addToggle((t) =>
-				t.setValue(s.panelShowStatusBadge).onChange(async (v) => {
-					s.panelShowStatusBadge = v;
-					await saveUi();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(l.settingsCheckLargeFile)
-			.setDesc(l.settingsCheckLargeFileDesc)
-			.addText((t) => {
-				t.setValue(String(s.checkLargeFileMB)).onChange(async (v) => {
-					const n = Number(v);
-					s.checkLargeFileMB = Number.isFinite(n) && n >= 0 ? Math.floor(n) : 10;
-					await saveUi();
-				});
-				t.inputEl.type = "number";
-				t.inputEl.min = "0";
-				t.inputEl.step = "1";
-				t.inputEl.inputMode = "numeric";
-			});
-
-		// ── 4. 忽略规则与日志 ─────────────────────────────────
-		this.createSectionHeader(containerEl, l.sectionIgnoreAndLog);
-
-		this.renderGitIgnoreSetting(gitignoreContent);
-
-		new Setting(containerEl)
-			.setName(l.settingsDebugLog)
-			.setDesc(l.settingsDebugLogDesc)
-			.addToggle((t) =>
-				t.setValue(s.debugLog).onChange(async (v) => {
-					s.debugLog = v;
-					await saveUi();
-				})
-			);
-
-		// ── 5. 危险操作 ──────────────────────────────────────
-		this.createSectionHeader(containerEl, l.sectionDanger);
-
-		new Setting(containerEl)
-			.setName(l.settingsResetSyncState)
-			.setDesc(l.settingsResetSyncStateDesc)
-			.addButton((b) =>
-				b.setButtonText(l.buttonReset).setWarning().onClick(() => {
-					new ConfirmModal(
-						this.app,
-						l.resetConfirmTitle,
-						l.resetConfirmDesc,
-						l.buttonReset,
-						() => {
-							void this.plugin.resetSyncState();
-						}
-					).open();
-				})
-			);
 	}
 
-	private renderQuickUrlParser(): void {
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		this.branchWidgets.clear();
+		this.targetSummaryEl = null;
+		void this.plugin.migrateTokensToKeychain();
+
+		const l = messages();
+		const s = this.plugin.settings;
+		const host: Host = s.backend;
+		const cfg = hostCfg(host);
+		const hasKeychain = !!this.app.secretStorage;
+
+		const tokenMeta = this.getTokenMeta(host, l);
+		const repoItems: SettingGroupItem[] = [
+			{
+				name: "",
+				searchable: false,
+				render: (setting) => {
+					setting.settingEl.empty();
+					setting.settingEl.addClass("amos-git-sync-target-summary-row");
+					this.targetSummaryEl = setting.settingEl.createDiv("amos-git-sync-target-summary");
+					this.updateTargetSummary();
+				},
+			},
+			{
+				name: l.settingsBackend,
+				desc: l.settingsBackendDesc,
+				control: {
+					type: "dropdown",
+					key: "backend",
+					options: {
+						gitee: l.optionGitee,
+						github: l.optionGithub,
+						gitlab: l.optionGitlab,
+						gitea: l.optionGitea,
+					},
+				},
+			},
+			{
+				name: l.settingsQuickUrl,
+				desc: l.settingsQuickUrlDesc,
+				render: (setting) => {
+					this.renderQuickUrlParser(setting);
+				},
+			},
+		];
+
+		if (host === "gitlab") {
+			repoItems.push({
+				name: l.settingsGitlabUrl,
+				desc: l.settingsGitlabUrlDesc,
+				render: (setting) => {
+					this.renderInstanceUrlSetting(setting, "gitlab", DEFAULT_GITLAB_URL);
+				},
+			});
+		} else if (host === "gitea") {
+			repoItems.push({
+				name: l.settingsGiteaUrl,
+				desc: l.settingsGiteaUrlDesc,
+				render: (setting) => {
+					this.renderInstanceUrlSetting(setting, "gitea", DEFAULT_GITEA_URL);
+				},
+			});
+		}
+
+		repoItems.push(
+			{
+				name: tokenMeta.name,
+				desc: tokenMeta.desc,
+				render: (setting) => {
+					this.renderTokenSetting(setting, host, hasKeychain);
+				},
+			},
+			{
+				name: l[cfg.ownerLabel] as string,
+				desc: l.settingsOwnerDesc,
+				render: (setting) => {
+					setting.addText((t) =>
+						t.setPlaceholder("your-name").setValue(s[cfg.ownerKey]).onChange((v) => {
+							s[cfg.ownerKey] = v.trim();
+							this.updateTargetSummary();
+							this.scheduleBranchRefresh(host);
+						})
+					);
+				},
+			},
+			{
+				name: l.settingsRepo,
+				desc: l.settingsRepoDesc,
+				render: (setting) => {
+					setting.addText((t) =>
+						t.setPlaceholder("obsidian-vault").setValue(s[cfg.repoKey]).onChange((v) => {
+							s[cfg.repoKey] = v.trim();
+							this.updateTargetSummary();
+							this.scheduleBranchRefresh(host);
+						})
+					);
+				},
+			},
+			{
+				name: l.settingsBranch,
+				render: (setting) => {
+					this.renderBranchSetting(setting, host, (v) => {
+						s[cfg.branchKey] = v;
+					});
+				},
+			}
+		);
+
+		return [
+			{
+				type: "group",
+				heading: l.sectionRepo,
+				items: repoItems,
+			},
+			{
+				type: "group",
+				heading: l.sectionAutoSync,
+				items: [
+					{
+						name: l.settingsSyncOnStart,
+						desc: l.settingsSyncOnStartDesc,
+						control: {
+							type: "toggle",
+							key: "syncOnStart",
+						},
+					},
+					{
+						name: l.settingsAutoSync,
+						desc: l.settingsAutoSyncDesc,
+						control: {
+							type: "number",
+							key: "autoSyncMinutes",
+							min: 0,
+							step: 1,
+						},
+					},
+					{
+						name: l.settingsMergeStrategy,
+						desc: l.settingsMergeStrategyDesc,
+						control: {
+							type: "dropdown",
+							key: "mergeStrategy",
+							options: {
+								mtime: l.optionMergeMtime,
+								remote: l.optionMergeRemote,
+								local: l.optionMergeLocal,
+							},
+						},
+					},
+					{
+						name: l.settingsCommitMode,
+						desc: l.settingsCommitModeDesc,
+						control: {
+							type: "dropdown",
+							key: "commitMode",
+							options: {
+								batch: l.optionBatch,
+								"per-file": l.optionPerFile,
+							},
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: l.sectionUiPanel,
+				items: [
+					{
+						name: l.settingsShowSyncRibbon,
+						desc: l.settingsShowSyncRibbonDesc,
+						control: {
+							type: "toggle",
+							key: "showSyncRibbon",
+						},
+					},
+					{
+						name: l.settingsShowPanelRibbon,
+						desc: l.settingsShowPanelRibbonDesc,
+						control: {
+							type: "toggle",
+							key: "showPanelRibbon",
+						},
+					},
+					{
+						name: l.settingsPanelViewMode,
+						desc: l.settingsPanelViewModeDesc,
+						control: {
+							type: "dropdown",
+							key: "panelViewMode",
+							options: {
+								tree: l.optionPanelTree,
+								flat: l.optionPanelFlat,
+							},
+						},
+					},
+					{
+						name: l.settingsPanelShowBadge,
+						desc: l.settingsPanelShowBadgeDesc,
+						control: {
+							type: "toggle",
+							key: "panelShowStatusBadge",
+						},
+					},
+					{
+						name: l.settingsCheckLargeFile,
+						desc: l.settingsCheckLargeFileDesc,
+						control: {
+							type: "number",
+							key: "checkLargeFileMB",
+							min: 0,
+							step: 1,
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: l.sectionIgnoreAndLog,
+				items: [
+					{
+						name: l.settingsExcludeFolders,
+						desc: l.settingsExcludeFoldersDesc,
+						render: (setting) => {
+							this.renderGitIgnoreSetting(setting);
+						},
+					},
+					{
+						name: l.settingsDebugLog,
+						desc: l.settingsDebugLogDesc,
+						control: {
+							type: "toggle",
+							key: "debugLog",
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: l.sectionDanger,
+				items: [
+					{
+						name: l.settingsResetSyncState,
+						desc: l.settingsResetSyncStateDesc,
+						render: (setting) => {
+							setting.addButton((b) =>
+								b.setButtonText(l.buttonReset).setDestructive().onClick(() => {
+									new ConfirmModal(
+										this.app,
+										l.resetConfirmTitle,
+										l.resetConfirmDesc,
+										l.buttonReset,
+										() => {
+											void this.plugin.resetSyncState();
+										}
+									).open();
+								})
+							);
+						},
+					},
+				],
+			},
+		];
+	}
+
+	private getTokenMeta(
+		host: BackendType,
+		l: ReturnType<typeof messages>
+	): { name: string; desc: string } {
+		switch (host) {
+			case "gitee":
+				return { name: l.settingsGiteeToken, desc: l.settingsGiteeTokenDesc };
+			case "github":
+				return { name: l.settingsGithubToken, desc: l.settingsGithubTokenDesc };
+			case "gitlab":
+				return { name: l.settingsGitlabToken, desc: l.settingsGitlabTokenDesc };
+			case "gitea":
+				return { name: l.settingsGiteaToken, desc: l.settingsGiteaTokenDesc };
+		}
+	}
+
+	private renderQuickUrlParser(setting: Setting): void {
 		const l = messages();
 		let urlDraft = "";
-		const setting = new Setting(this.containerEl)
-			.setName(l.settingsQuickUrl)
-			.setDesc(l.settingsQuickUrlDesc);
 
 		const apply = async () => {
 			const parsed = this.parseRepoUrl(urlDraft, this.plugin.settings.backend);
@@ -290,7 +468,7 @@ export class SyncSettingTab extends PluginSettingTab {
 			}
 			await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
 			new Notice(l.settingsQuickUrlSuccess(parsed.host, parsed.owner, parsed.repo));
-			await this.renderDisplay();
+			this.update();
 			void this.refreshBranchDropdown(parsed.host);
 		};
 
@@ -309,7 +487,9 @@ export class SyncSettingTab extends PluginSettingTab {
 		});
 
 		setting.addButton((b) =>
-			b.setButtonText(l.settingsQuickUrlBtn).onClick(() => void apply())
+			b.setButtonText(l.settingsQuickUrlBtn).onClick(() => {
+				void apply();
+			})
 		);
 	}
 
@@ -360,66 +540,23 @@ export class SyncSettingTab extends PluginSettingTab {
 	}
 
 	private renderInstanceUrlSetting(
+		setting: Setting,
 		host: "gitlab" | "gitea",
-		name: string,
-		desc: string,
 		defaultUrl: string
 	): void {
 		const s = this.plugin.settings;
-		new Setting(this.containerEl)
-			.setName(name)
-			.setDesc(desc)
-			.addText((t) =>
-				t
-					.setPlaceholder(defaultUrl)
-					.setValue(host === "gitlab" ? s.gitlabUrl : s.giteaUrl)
-					.onChange((v) => {
-						const next = v.trim() || defaultUrl;
-						if (host === "gitlab") s.gitlabUrl = next;
-						else s.giteaUrl = next;
-						this.updateTargetSummary();
-						this.scheduleBranchRefresh(host);
-					})
-			);
-	}
-
-	private async renderRepoSection(
-		host: Host,
-		tokenName: string,
-		tokenDesc: string,
-		hasKeychain: boolean
-	): Promise<void> {
-		const l = messages();
-		const cfg = hostCfg(host);
-		const s = this.plugin.settings;
-
-		this.renderTokenSetting(host, tokenName, tokenDesc, hasKeychain);
-
-		new Setting(this.containerEl)
-			.setName(l[cfg.ownerLabel] as string)
-			.setDesc(l.settingsOwnerDesc)
-			.addText((t) =>
-				t.setPlaceholder("your-name").setValue(s[cfg.ownerKey]).onChange((v) => {
-					s[cfg.ownerKey] = v.trim();
+		setting.addText((t) =>
+			t
+				.setPlaceholder(defaultUrl)
+				.setValue(host === "gitlab" ? s.gitlabUrl : s.giteaUrl)
+				.onChange((v) => {
+					const next = v.trim() || defaultUrl;
+					if (host === "gitlab") s.gitlabUrl = next;
+					else s.giteaUrl = next;
 					this.updateTargetSummary();
 					this.scheduleBranchRefresh(host);
 				})
-			);
-
-		new Setting(this.containerEl)
-			.setName(l.settingsRepo)
-			.setDesc(l.settingsRepoDesc)
-			.addText((t) =>
-				t.setPlaceholder("obsidian-vault").setValue(s[cfg.repoKey]).onChange((v) => {
-					s[cfg.repoKey] = v.trim();
-					this.updateTargetSummary();
-					this.scheduleBranchRefresh(host);
-				})
-			);
-
-		await this.renderBranchSetting(host, (v) => {
-			s[cfg.branchKey] = v;
-		});
+		);
 	}
 
 	private updateTargetSummary(): void {
@@ -461,16 +598,10 @@ export class SyncSettingTab extends PluginSettingTab {
 		return this.plugin.settings[cfg.tokenKey] ?? "";
 	}
 
-	private renderTokenSetting(
-		host: Host,
-		name: string,
-		desc: string,
-		hasKeychain: boolean
-	): void {
+	private renderTokenSetting(setting: Setting, host: Host, hasKeychain: boolean): void {
 		const l = messages();
 		const cfg = hostCfg(host);
 		const s = this.plugin.settings;
-		const setting = new Setting(this.containerEl).setName(name).setDesc(desc);
 		const activeKey = this.tokenManager.getActiveKey(host);
 
 		// 内联状态反馈（当前密钥或连接测试结果）
@@ -495,7 +626,8 @@ export class SyncSettingTab extends PluginSettingTab {
 					.setTooltip(activeKey || l.selectToken)
 					.onClick(() => {
 						new TokenSelectModal(this.app, this.plugin, host, () => {
-							void this.renderDisplay().then(() => this.refreshBranchDropdown(host));
+							this.update();
+							void this.refreshBranchDropdown(host);
 						}).open();
 					})
 			);
@@ -524,46 +656,45 @@ export class SyncSettingTab extends PluginSettingTab {
 			b
 				.setButtonText(l.testToken)
 				.setCta()
-				.onClick(async () => {
-					const token = await this.resolveLiveToken(host);
-					if (!token) {
-						new Notice(l.tokenNoTokenSelected);
-						return;
-					}
-					const owner = s[cfg.ownerKey];
-					const repo = s[cfg.repoKey];
-					const baseUrl = host === "gitlab" || host === "gitea" ? this.getBaseUrl(host) : undefined;
-					const branch = s[cfg.branchKey];
-					if (!owner || !repo) {
-						new Notice(l[cfg.missingSettings] as string);
-						return;
-					}
-					b.setDisabled(true);
-					testResultEl.removeClass("is-ok", "is-err");
-					testResultEl.setText("");
-					try {
-						await cfg.testToken(owner, repo, token, baseUrl, branch);
-						const okText = branch ? l.tokenTestSuccessBranch(branch) : l.tokenTestSuccess;
-						testResultEl.addClass("is-ok");
-						testResultEl.setText(okText);
-						new Notice(okText);
-					} catch (e: unknown) {
-						const msg = e instanceof Error ? e.message : String(e);
-						testResultEl.addClass("is-err");
-						testResultEl.setText(l.tokenTestFailed(msg));
-						new Notice(l.tokenTestFailed(msg), 8000);
-					} finally {
-						b.setDisabled(false);
-					}
+				.onClick(() => {
+					void (async () => {
+						const token = await this.resolveLiveToken(host);
+						if (!token) {
+							new Notice(l.tokenNoTokenSelected);
+							return;
+						}
+						const owner = s[cfg.ownerKey];
+						const repo = s[cfg.repoKey];
+						const baseUrl = host === "gitlab" || host === "gitea" ? this.getBaseUrl(host) : undefined;
+						const branch = s[cfg.branchKey];
+						if (!owner || !repo) {
+							new Notice(l[cfg.missingSettings] as string);
+							return;
+						}
+						b.setDisabled(true);
+						testResultEl.removeClass("is-ok", "is-err");
+						testResultEl.setText("");
+						try {
+							await cfg.testToken(owner, repo, token, baseUrl, branch);
+							const okText = branch ? l.tokenTestSuccessBranch(branch) : l.tokenTestSuccess;
+							testResultEl.addClass("is-ok");
+							testResultEl.setText(okText);
+							new Notice(okText);
+						} catch (e: unknown) {
+							const msg = e instanceof Error ? e.message : String(e);
+							testResultEl.addClass("is-err");
+							testResultEl.setText(l.tokenTestFailed(msg));
+							new Notice(l.tokenTestFailed(msg), 8000);
+						} finally {
+							b.setDisabled(false);
+						}
+					})();
 				})
 		);
 	}
 
-	private renderGitIgnoreSetting(initialContent: string): void {
+	private renderGitIgnoreSetting(setting: Setting): void {
 		const l = messages();
-		const setting = new Setting(this.containerEl)
-			.setName(l.settingsExcludeFolders)
-			.setDesc(l.settingsExcludeFoldersDesc);
 		setting.settingEl.addClass("amos-git-sync-gitignore-setting");
 
 		const metaRow = setting.infoEl.createDiv("amos-git-sync-gitignore-meta");
@@ -574,6 +705,7 @@ export class SyncSettingTab extends PluginSettingTab {
 		});
 
 		let editorRef!: HTMLTextAreaElement;
+		let dirty = false;
 		const flushSave = async (text: string) => {
 			saveBadge.setText(l.gitignoreSaving);
 			saveBadge.removeClass("is-saved");
@@ -585,10 +717,10 @@ export class SyncSettingTab extends PluginSettingTab {
 
 		setting.addTextArea((t) => {
 			editorRef = t.inputEl;
-			t.setValue(initialContent);
 			t.inputEl.rows = 10;
 			t.inputEl.addClass("amos-git-sync-gitignore-editor");
 			t.onChange((val) => {
+				dirty = true;
 				saveBadge.setText(l.gitignoreSaving);
 				saveBadge.removeClass("is-saved");
 				if (this.gitignoreSaveTimer !== null) window.clearTimeout(this.gitignoreSaveTimer);
@@ -604,6 +736,12 @@ export class SyncSettingTab extends PluginSettingTab {
 					void flushSave(t.getValue());
 				}
 			});
+		});
+
+		void this.plugin.gitIgnoreManager.readFullContent().then((content) => {
+			if (!dirty && editorRef.isConnected) {
+				editorRef.value = content;
+			}
 		});
 
 		presetBtn.addEventListener("click", () => {
@@ -628,14 +766,6 @@ export class SyncSettingTab extends PluginSettingTab {
 		});
 	}
 
-	private createSectionHeader(containerEl: HTMLElement, title: string): void {
-		const header = containerEl.createDiv({ cls: "setting-item" });
-		header.addClass("amos-git-sync-section-header");
-		const nameEl = header.createDiv({ cls: "setting-item-name" });
-		nameEl.setText(title);
-		header.createDiv({ cls: "setting-item-description" });
-	}
-
 	private scheduleBranchRefresh(host: Host): void {
 		if (this.branchRefreshTimer !== null) {
 			window.clearTimeout(this.branchRefreshTimer);
@@ -647,7 +777,11 @@ export class SyncSettingTab extends PluginSettingTab {
 		}, 500);
 	}
 
-	private async renderBranchSetting(host: Host, setBranch: (v: string) => void): Promise<void> {
+	private renderBranchSetting(
+		setting: Setting,
+		host: Host,
+		setBranch: (v: string) => void
+	): void {
 		const l = messages();
 		const cfg = hostCfg(host);
 		const s = this.plugin.settings;
@@ -657,16 +791,14 @@ export class SyncSettingTab extends PluginSettingTab {
 		let dropdownComponent!: DropdownComponent;
 		let isLoading = false;
 
-		const setting = new Setting(this.containerEl).setName(l.settingsBranch);
-
 		setting.addDropdown((d) => {
 			dropdownComponent = d;
 			d.addOption(value, value);
 			d.setValue(value);
-			d.onChange(async (v) => {
+			d.onChange((v) => {
 				setBranch(v);
 				this.updateTargetSummary();
-				await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
+				void this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
 			});
 		});
 
@@ -676,77 +808,81 @@ export class SyncSettingTab extends PluginSettingTab {
 			b
 				.setIcon("refresh-cw")
 				.setTooltip(l.refreshBranches)
-				.onClick(async () => {
-					if (isLoading) return;
-					// 实时读取最新配置，避免闭包读到旧值
-					const liveOwner = s[cfg.ownerKey];
-					const liveRepo = s[cfg.repoKey];
-					const liveToken = await this.resolveLiveToken(host);
-					const baseUrl = this.getBaseUrl(host);
+				.onClick(() => {
+					void (async () => {
+						if (isLoading) return;
+						// 实时读取最新配置，避免闭包读到旧值
+						const liveOwner = s[cfg.ownerKey];
+						const liveRepo = s[cfg.repoKey];
+						const liveToken = await this.resolveLiveToken(host);
+						const baseUrl = this.getBaseUrl(host);
 
-					if (!liveOwner || !liveRepo || !liveToken) {
-						setting.setDesc(l.settingsBranchNeedInfo);
-						new Notice(l.settingsBranchNeedInfo);
-						return;
-					}
+						if (!liveOwner || !liveRepo || !liveToken) {
+							setting.setDesc(l.settingsBranchNeedInfo);
+							new Notice(l.settingsBranchNeedInfo);
+							return;
+						}
 
-					isLoading = true;
-					b.setDisabled(true);
-					const seq = ++this.branchFetchSeq;
-					try {
-						clearBranchCache(host, baseUrl, liveOwner, liveRepo);
-						const apiBase = host === "gitlab" || host === "gitea" ? baseUrl : undefined;
-						const branches = await cfg.fetchBranches(liveOwner, liveRepo, liveToken, apiBase);
-						if (seq !== this.branchFetchSeq) return;
-						setCachedBranches(host, baseUrl, liveOwner, liveRepo, branches);
-						const currentVal = dropdownComponent.getValue();
-						dropdownComponent.selectEl.empty();
-						for (const branch of branches) {
-							dropdownComponent.addOption(branch, branch);
+						isLoading = true;
+						b.setDisabled(true);
+						const seq = ++this.branchFetchSeq;
+						try {
+							clearBranchCache(host, baseUrl, liveOwner, liveRepo);
+							const apiBase = host === "gitlab" || host === "gitea" ? baseUrl : undefined;
+							const branches = await cfg.fetchBranches(liveOwner, liveRepo, liveToken, apiBase);
+							if (seq !== this.branchFetchSeq) return;
+							setCachedBranches(host, baseUrl, liveOwner, liveRepo, branches);
+							const currentVal = dropdownComponent.getValue();
+							dropdownComponent.selectEl.empty();
+							for (const branch of branches) {
+								dropdownComponent.addOption(branch, branch);
+							}
+							if (branches.includes(currentVal)) {
+								dropdownComponent.setValue(currentVal);
+							} else if (branches.length > 0) {
+								dropdownComponent.setValue(branches[0]);
+								setBranch(branches[0]);
+								this.updateTargetSummary();
+								await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
+							}
+							setting.setDesc("");
+						} catch {
+							if (seq === this.branchFetchSeq) {
+								setting.setDesc(l.settingsBranchLoadFailed);
+							}
+						} finally {
+							isLoading = false;
+							b.setDisabled(false);
 						}
-						if (branches.includes(currentVal)) {
-							dropdownComponent.setValue(currentVal);
-						} else if (branches.length > 0) {
-							dropdownComponent.setValue(branches[0]);
-							setBranch(branches[0]);
-							this.updateTargetSummary();
-							await this.plugin.savePluginData({ notifyPanels: true, refreshRemote: true });
-						}
-						setting.setDesc("");
-					} catch {
-						if (seq === this.branchFetchSeq) {
-							setting.setDesc(l.settingsBranchLoadFailed);
-						}
-					} finally {
-						isLoading = false;
-						b.setDisabled(false);
-					}
+					})();
 				})
 		);
 
-		const initOwner = s[cfg.ownerKey];
-		const initRepo = s[cfg.repoKey];
-		const initToken = await this.resolveLiveToken(host);
-		const initBaseUrl = this.getBaseUrl(host);
-		if (initOwner && initRepo && initToken) {
-			const cached = getCachedBranches(host, initBaseUrl, initOwner, initRepo);
-			if (cached) {
-				const currentVal = dropdownComponent.getValue();
-				dropdownComponent.selectEl.empty();
-				for (const branch of cached) {
-					dropdownComponent.addOption(branch, branch);
+		void (async () => {
+			const initOwner = s[cfg.ownerKey];
+			const initRepo = s[cfg.repoKey];
+			const initToken = await this.resolveLiveToken(host);
+			const initBaseUrl = this.getBaseUrl(host);
+			if (initOwner && initRepo && initToken) {
+				const cached = getCachedBranches(host, initBaseUrl, initOwner, initRepo);
+				if (cached && dropdownComponent.selectEl.isConnected) {
+					const currentVal = dropdownComponent.getValue();
+					dropdownComponent.selectEl.empty();
+					for (const branch of cached) {
+						dropdownComponent.addOption(branch, branch);
+					}
+					if (cached.includes(currentVal)) {
+						dropdownComponent.setValue(currentVal);
+					} else if (cached.length > 0) {
+						dropdownComponent.setValue(cached[0]);
+						setBranch(cached[0]);
+						await this.plugin.savePluginData({ notifyPanels: false });
+					}
 				}
-				if (cached.includes(currentVal)) {
-					dropdownComponent.setValue(currentVal);
-				} else if (cached.length > 0) {
-					dropdownComponent.setValue(cached[0]);
-					setBranch(cached[0]);
-					await this.plugin.savePluginData({ notifyPanels: false });
-				}
+			} else if (setting.settingEl.isConnected) {
+				setting.setDesc(l.settingsBranchNeedInfo);
 			}
-		} else {
-			setting.setDesc(l.settingsBranchNeedInfo);
-		}
+		})();
 	}
 
 	private async refreshBranchDropdown(host: Host): Promise<void> {

@@ -50,6 +50,11 @@
 	font-weight: 600;
 	color: var(--text-normal);
 }
+.setting-item.amos-git-sync-target-summary-row {
+	display: block;
+	padding: 0;
+	border-top: none;
+}
 .amos-git-sync-target-summary {
 	margin: 0 0 10px;
 	padding: 7px 10px;

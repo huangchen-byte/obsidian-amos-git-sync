@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) | **English**
 
-A two-way sync and sidebar version-control plugin for Obsidian built directly on Git hosting platform REST APIs. No local `git` binary is required, and both desktop and mobile are supported (requires Obsidian `1.11.4` or later).
+A two-way sync and sidebar version-control plugin for Obsidian built directly on Git hosting platform REST APIs. No local `git` binary is required, and both desktop and mobile are supported (requires Obsidian `1.15.1` or later).
 
 ## Key Features
 
@@ -44,7 +44,7 @@ A two-way sync and sidebar version-control plugin for Obsidian built directly on
 - **`.gitignore` Management**: Parses root `.gitignore` using standard `ignore` rules, generates sensible defaults on first run, and includes an inline editor with preset restoration in settings.
 
 ### 7. Credential Security & Localization
-- **Keychain-First Storage**: On Obsidian `1.11.4+`, tokens are stored in built-in `secretStorage` with a searchable picker modal for adding, selecting, and viewing secrets; plaintext tokens are cleared when writing `data.json`. Falls back to `data.json` when `secretStorage` is unavailable.
+- **Keychain-First Storage**: On Obsidian `1.15.1+`, tokens are stored in built-in `secretStorage` with a searchable picker modal for adding, selecting, and viewing secrets; plaintext tokens are cleared when writing `data.json`.
 - **Bilingual UI**: Automatically follows Obsidian's language setting (English and Simplified Chinese).
 
 ---

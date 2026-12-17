@@ -1,3 +1,12 @@
+# 1.0.2
+
+全面适配 Obsidian `1.15.1+`，将设置页迁移至官方声明式设置 API，并清零官方插件审核全部代码警告与建议项。
+
+## 变更内容
+
+- **声明式设置页**：`SyncSettingTab` 迁移至 `getSettingDefinitions()`、`getControlValue()` 与 `setControlValue()`，插件设置项可被 Obsidian 全局设置搜索直接索引；重置同步状态按钮改用 `setDestructive()`。
+- **最低版本与文档更新**：将 `manifest.json` 的 `minAppVersion`、`versions.json`、中英文 README 以及封面图统一更新为支持 Obsidian `1.15.1+`。
+
 # 1.0.1
 
 修复 Obsidian 官方插件审核报告中的代码规范、跨窗口兼容、CSS 与文档问题，并补充构建溯源证明。
