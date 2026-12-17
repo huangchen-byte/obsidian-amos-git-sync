@@ -1,3 +1,11 @@
+# 1.0.3
+
+移除设置页 `setControlValue` 中的多余类型断言及未使用的类型导入，完成 Obsidian 官方插件审核源码告警清零。
+
+## 变更内容
+
+- **类型清理**：移除 `src/settings/settings-tab.ts` 中多余的 `as PanelViewMode` 断言及未使用的 `PanelViewMode` 类型导入。
+
 # 1.0.2
 
 全面适配 Obsidian `1.15.1+`，将设置页迁移至官方声明式设置 API，并清零官方插件审核全部代码警告与建议项。

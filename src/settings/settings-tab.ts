@@ -15,7 +15,6 @@ import {
 	DEFAULT_GITLAB_URL,
 	DEFAULT_SETTINGS,
 	type BackendType,
-	type PanelViewMode,
 } from "../types/settings";
 import {
 	clearBranchCache,
@@ -141,7 +140,7 @@ export class SyncSettingTab extends PluginSettingTab {
 				break;
 			case "panelViewMode":
 				if (value === "tree" || value === "flat") {
-					s.panelViewMode = value as PanelViewMode;
+					s.panelViewMode = value;
 					await saveUi();
 				}
 				break;

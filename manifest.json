@@ -1,7 +1,7 @@
 {
 	"id": "amos-git-sync",
 	"name": "Amos Git Sync",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"minAppVersion": "1.15.1",
 	"description": "Sync your vault to a Gitee, GitHub, GitLab, or Gitea repository.",
 	"author": "Amos",
