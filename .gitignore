@@ -17,11 +17,10 @@ main.js
 .workbuddy/
 .claude/
 .agents/
+outputs/
+
 # stray dev docs
 overview.md
-AGENTS.md
-overview.md
-
 # dev helper scripts (release.sh etc.), keep release-notes.cjs tracked for CI
 scripts/*
 !scripts/release-notes.cjs
