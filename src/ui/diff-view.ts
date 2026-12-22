@@ -12,6 +12,7 @@ import {
 import { decodeText } from "../utils/text";
 import { ConfirmModal } from "./components/confirm-modal";
 import {
+	attachDiffSplitter,
 	attachDragScroll as bindDragScroll,
 	buildRowSegments,
 	buildTextWithChunkReverted,
@@ -60,6 +61,7 @@ export class DiffView extends ItemView {
 	private currentBeforeText = "";
 	private currentAfterText = "";
 	private layout: "side-by-side" | "vertical" = "side-by-side";
+	private splitPct = 50;
 	// Collapse unchanged fragments by default: keeps the DOM tiny on large
 	// files (e.g. 10k-line data.json) so the diff opens instantly and only
 	// expands the few lines of context around each change on demand.
@@ -280,9 +282,15 @@ export class DiffView extends ItemView {
 		this.updateCollapseButton();
 		if (this.diffContentEl) {
 			this.diffContentEl.toggleClass("collapse-unchanged", this.collapseUnchanged);
-			// When expanding, lazy-load any collapsed runs so their hidden
-			// middle lines actually appear (placeholder click does the work).
-			if (!this.collapseUnchanged) {
+			if (this.collapseUnchanged) {
+				// Reset per-segment expanded flags so previously expanded runs
+				// actually fold back behind their placeholders.
+				this.diffContentEl
+					.querySelectorAll(".amos-git-sync-diff-collapsed-body.is-expanded")
+					.forEach((el) => el.removeClass("is-expanded"));
+			} else {
+				// When expanding, lazy-load any collapsed runs so their hidden
+				// middle lines actually appear (placeholder click does the work).
 				this.diffContentEl
 					.querySelectorAll(".amos-git-sync-diff-collapsed-placeholder")
 					.forEach((el) => {
@@ -735,6 +743,17 @@ export class DiffView extends ItemView {
 		const beforeTable = beforeScroll.createEl("table", { cls: "amos-git-sync-diff-section-table" });
 		this.sectionScrollEls.push(beforeScroll);
 		this.attachDragScroll(beforeScroll);
+
+		const splitter = wrapper.createDiv("amos-git-sync-diff-splitter");
+		if (!this.dragAbort) this.dragAbort = new AbortController();
+		attachDiffSplitter(wrapper, splitter, {
+			axis: this.layout === "side-by-side" ? "x" : "y",
+			signal: this.dragAbort.signal,
+			initialPct: this.splitPct,
+			onChange: (pct) => {
+				this.splitPct = pct;
+			},
+		});
 
 		const afterSection = wrapper.createDiv("amos-git-sync-diff-section amos-git-sync-diff-section-after");
 		afterSection.createDiv("amos-git-sync-diff-section-label").setText(afterLabel);

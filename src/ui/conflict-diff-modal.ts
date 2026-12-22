@@ -5,6 +5,7 @@ import { messages } from "../utils/i18n";
 import { computeDiffRows, splitLines, type DiffRow } from "../utils/diff-patch";
 import { decodeText, fileBasename } from "../utils/text";
 import type { ConflictEntry, ConflictResolution } from "../types/sync";
+import { attachDiffSplitter, attachDragScroll as bindDragScroll } from "./diff/diff-helpers";
 
 /**
  * In-modal diff viewer for a conflicting file. Opens on top of the conflict
@@ -15,10 +16,11 @@ import type { ConflictEntry, ConflictResolution } from "../types/sync";
  */
 export class ConflictDiffModal extends Modal {
 	private bodyEl!: HTMLElement;
-		private layoutBtn!: HTMLButtonElement;
+	private layoutBtn!: HTMLButtonElement;
 	private collapseBtn!: HTMLButtonElement;
 	private applyMergeBtn!: HTMLButtonElement;
 	private layout: "side-by-side" | "vertical" = "side-by-side";
+	private splitPct = 50;
 	private collapseUnchanged = true;
 	private rows: DiffRow[] = [];
 	/** Per-row resolution for the line-level merge. Keyed by DiffRow index.
@@ -304,6 +306,17 @@ export class ConflictDiffModal extends Modal {
 		});
 		this.attachDragScroll(localScroll);
 
+		const splitter = wrapper.createDiv("amos-git-sync-diff-splitter");
+		if (!this.dragAbort) this.dragAbort = new AbortController();
+		attachDiffSplitter(wrapper, splitter, {
+			axis: "x",
+			signal: this.dragAbort.signal,
+			initialPct: this.splitPct,
+			onChange: (pct) => {
+				this.splitPct = pct;
+			},
+		});
+
 		/* Remote pane (right): contains its own line-number + checkbox column. */
 		const remoteSection = wrapper.createDiv(
 			"amos-git-sync-diff-section amos-git-sync-diff-section-remote"
@@ -393,6 +406,17 @@ export class ConflictDiffModal extends Modal {
 			cls: "amos-git-sync-diff-section-table",
 		});
 		this.attachDragScroll(remoteScroll);
+
+		const splitter = wrapper.createDiv("amos-git-sync-diff-splitter");
+		if (!this.dragAbort) this.dragAbort = new AbortController();
+		attachDiffSplitter(wrapper, splitter, {
+			axis: "y",
+			signal: this.dragAbort.signal,
+			initialPct: this.splitPct,
+			onChange: (pct) => {
+				this.splitPct = pct;
+			},
+		});
 
 		/* Local version panel (bottom) */
 		const localSection = wrapper.createDiv(
@@ -564,71 +588,17 @@ export class ConflictDiffModal extends Modal {
 	}
 
 	/**
-	 * Enables click-and-drag horizontal panning on a diff scroll container
-	 * (drag-to-scroll), so a long line that overflows the pane can be revealed
-	 * without hunting for the thin scrollbar. Vertical scrolling stays native.
-	 * A small movement threshold keeps normal clicks / inline buttons working.
-	 * Listeners are tied to this.dragAbort so re-renders don't leak them.
+	 * Enables Alt + left-click drag horizontal panning on a diff scroll container,
+	 * leaving plain left-click free for native text selection and copying.
 	 */
 	private attachDragScroll(scroller: HTMLElement): void {
 		if (!this.dragAbort) this.dragAbort = new AbortController();
-		const signal = this.dragAbort.signal;
-		const DRAG_THRESHOLD = 4;
-		let isDown = false;
-		let startX = 0;
-		let startScrollLeft = 0;
-		let hasDragged = false;
-
-		scroller.addEventListener(
-			"mousedown",
-			(e: MouseEvent) => {
-				if (e.button !== 0) return;
-				isDown = true;
-				hasDragged = false;
-				startX = e.clientX;
-				startScrollLeft = scroller.scrollLeft;
-				scroller.classList.add("is-dragging");
-			},
-			{ signal }
-		);
-
-		window.addEventListener(
-			"mousemove",
-			(e: MouseEvent) => {
-				if (!isDown) return;
-				const dx = e.clientX - startX;
-				if (Math.abs(dx) > DRAG_THRESHOLD) hasDragged = true;
-				scroller.scrollLeft = startScrollLeft - dx;
-			},
-			{ signal }
-		);
-
-		window.addEventListener(
-			"mouseup",
-			() => {
-				if (!isDown) return;
-				isDown = false;
-				scroller.classList.remove("is-dragging");
-			},
-			{ signal }
-		);
-
-		// Swallow the click that follows a real drag so inline accept buttons
-		// aren't activated by the drag's ending position.
-		scroller.addEventListener(
-			"click",
-			(e: MouseEvent) => {
-				if (hasDragged) {
-					e.stopPropagation();
-					e.preventDefault();
-					hasDragged = false;
-				}
-			},
-			{ capture: true, signal }
-		);
+		bindDragScroll(scroller, this.dragAbort.signal);
 	}
 
 	onClose(): void {
+		this.dragAbort?.abort();
+		this.dragAbort = undefined;
 		this.contentEl.empty();
 	}
 }

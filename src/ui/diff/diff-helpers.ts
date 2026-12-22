@@ -85,7 +85,8 @@ export function buildTextWithChunkReverted(
 	return newLines.join("\n");
 }
 
-/** Enables click-and-drag horizontal scrolling on a diff scroller element. */
+/** Enables Alt + left-click drag horizontal scrolling on a diff scroller element,
+ *  leaving plain left-click free for native text selection and copying. */
 export function attachDragScroll(scroller: HTMLElement, signal: AbortSignal): void {
 	const DRAG_THRESHOLD = 4;
 	let isDown = false;
@@ -96,10 +97,11 @@ export function attachDragScroll(scroller: HTMLElement, signal: AbortSignal): vo
 	scroller.addEventListener(
 		"mousedown",
 		(e: MouseEvent) => {
-			if (e.button !== 0) return;
-			if ((e.target as HTMLElement | null)?.closest(".amos-git-sync-diff-chunk-cb, button")) {
+			if (e.button !== 0 || !e.altKey) return;
+			if ((e.target as HTMLElement | null)?.closest(".amos-git-sync-diff-chunk-cb, button, input")) {
 				return;
 			}
+			e.preventDefault();
 			isDown = true;
 			hasDragged = false;
 			startX = e.clientX;
@@ -140,5 +142,78 @@ export function attachDragScroll(scroller: HTMLElement, signal: AbortSignal): vo
 			}
 		},
 		{ capture: true, signal }
+	);
+}
+
+export interface DiffSplitterOptions {
+	axis: "x" | "y";
+	signal: AbortSignal;
+	initialPct?: number;
+	minPct?: number;
+	maxPct?: number;
+	onChange?: (pct: number) => void;
+}
+
+/** Enables dragging a splitter between two diff panes (horizontal or vertical)
+ *  and double-clicking it to reset to 50%. */
+export function attachDiffSplitter(
+	wrapper: HTMLElement,
+	splitter: HTMLElement,
+	opts: DiffSplitterOptions
+): void {
+	const { axis, signal, minPct = 15, maxPct = 85, onChange } = opts;
+	const apply = (pct: number) => {
+		const clamped = Math.min(maxPct, Math.max(minPct, pct));
+		wrapper.style.setProperty("--diff-split", `${clamped}%`);
+		onChange?.(clamped);
+	};
+
+	if (opts.initialPct !== undefined) {
+		apply(opts.initialPct);
+	}
+
+	let activePointerId: number | null = null;
+
+	splitter.addEventListener(
+		"pointerdown",
+		(e: PointerEvent) => {
+			if (e.button !== 0) return;
+			e.preventDefault();
+			activePointerId = e.pointerId;
+			splitter.setPointerCapture(e.pointerId);
+			splitter.classList.add("is-dragging");
+			wrapper.classList.add("is-resizing");
+		},
+		{ signal }
+	);
+
+	splitter.addEventListener(
+		"pointermove",
+		(e: PointerEvent) => {
+			if (activePointerId === null || e.pointerId !== activePointerId) return;
+			const rect = wrapper.getBoundingClientRect();
+			const size = axis === "x" ? rect.width : rect.height;
+			if (size <= 0) return;
+			const offset = axis === "x" ? e.clientX - rect.left : e.clientY - rect.top;
+			apply((offset / size) * 100);
+		},
+		{ signal }
+	);
+
+	const finish = (e: PointerEvent) => {
+		if (activePointerId === null || e.pointerId !== activePointerId) return;
+		activePointerId = null;
+		splitter.classList.remove("is-dragging");
+		wrapper.classList.remove("is-resizing");
+	};
+	splitter.addEventListener("pointerup", finish, { signal });
+	splitter.addEventListener("pointercancel", finish, { signal });
+
+	splitter.addEventListener(
+		"dblclick",
+		() => {
+			apply(50);
+		},
+		{ signal }
 	);
 }
