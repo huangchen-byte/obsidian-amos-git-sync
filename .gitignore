@@ -16,9 +16,9 @@ main.js
 # ---------------------------------------------------------------------------
 .workbuddy/
 .claude/
-outputs/
-
+.agents/
 # stray dev docs
+overview.md
 AGENTS.md
 overview.md
 
@@ -28,3 +28,4 @@ scripts/*
 
 # headless test harness (not part of the plugin)
 .test/
+
