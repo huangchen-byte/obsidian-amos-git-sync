@@ -18,10 +18,9 @@ main.js
 .claude/
 .agents/
 outputs/
-
 # stray dev docs
+AGENTS.md
 overview.md
-# dev helper scripts (release.sh etc.), keep release-notes.cjs tracked for CI
 scripts/*
 !scripts/release-notes.cjs
 
